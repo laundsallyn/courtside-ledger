@@ -11,3 +11,4 @@ dialog{position:fixed;border:1px solid var(--line);border-radius:16px;padding:25
 @media(max-width:430px){.explorer-top{align-items:stretch;flex-direction:column}.search{width:100%}.mode button{flex:1;padding-inline:6px}.hero{grid-template-columns:1fr .48fr}.hero-copy{padding-left:15px}.hero h1{font-size:2.15rem}.hero-card.right{display:none}.hero-cards{left:58%}.tile h3{font-size:.9rem}.quote{gap:4px}.spark{width:42px}.detail-layout{grid-template-columns:78px minmax(0,1fr);gap:10px}.detail-image{width:78px}.detail-prices{gap:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .hero-cards{display:block;transform:none}.hero-card{position:absolute;top:0;left:0;translate:-50% -50%}
+.result-mode.live{color:#34634e;background:#e5efe5}

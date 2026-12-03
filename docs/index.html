@@ -20,6 +20,7 @@ dialog{position:fixed;border:1px solid var(--line);border-radius:16px;padding:25
 @media(max-width:430px){.explorer-top{align-items:stretch;flex-direction:column}.search{width:100%}.mode button{flex:1;padding-inline:6px}.hero{grid-template-columns:1fr .48fr}.hero-copy{padding-left:15px}.hero h1{font-size:2.15rem}.hero-card.right{display:none}.hero-cards{left:58%}.tile h3{font-size:.9rem}.quote{gap:4px}.spark{width:42px}.detail-layout{grid-template-columns:78px minmax(0,1fr);gap:10px}.detail-image{width:78px}.detail-prices{gap:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .hero-cards{display:block;transform:none}.hero-card{position:absolute;top:0;left:0;translate:-50% -50%}
+.result-mode.live{color:#34634e;background:#e5efe5}
 
 </style>
 
@@ -80,6 +81,29 @@ dialog{position:fixed;border:1px solid var(--line);border-radius:16px;padding:25
 <footer class="wrap"><span>COURTSIDE · 球星卡行情</span><a href="https://www.sportscardspro.com/brand/basketball-cards/topps" target="_blank" rel="noopener noreferrer">SportsCardsPro 产品目录</a></footer>
 <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><form method="dialog" class="dialog-close"><button aria-label="关闭" type="submit">×</button></form></dialog>
 <script type="module">
+const timeZone = 'Asia/Singapore';
+const dayFormat = new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
+const today = (date = new Date()) => dayFormat.format(date);
+const dayAdd = (date,delta) => new Date(Date.parse(date+'T12:00:00Z')+delta*86400000).toISOString().slice(0,10);
+const gradeKeys = ['raw','grade9','psa10'];
+const gradeIndex = grade => Math.max(0,gradeKeys.indexOf(grade));
+const validDate = date => typeof date==='string' && /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date)) && dayAdd(date,0)===date;
+function cutoff(date) {
+  const [year,month,day]=date.split('-').map(Number);
+  const last=new Date(Date.UTC(year-3,month,0)).getUTCDate();
+  return new Date(Date.UTC(year-3,month-1,Math.min(day,last))).toISOString().slice(0,10);
+}
+function stats(history,date) {
+  const byDay=new Map(history.map(item=>[item.day,item.price]));
+  const price=byDay.get(date)??null;
+  const previous=byDay.get(dayAdd(date,-1));
+  const window=history.filter(item=>item.day>=dayAdd(date,-6) && item.day<=date && item.price!==null);
+  return {
+    price, avg:window.length ? window.reduce((sum,item)=>sum+item.price,0)/window.length : null,
+    days:window.length, change:price!==null && previous>0 ? (price/previous-1)*100 : null
+  };
+}
+
 const sets = {
   chrome25: ['2025–26 Topps Chrome', '2025-12-18', '2025-topps-chrome'],
   update25: ['2025–26 Topps Chrome Update', '2026-08-06', '2025-topps-chrome-update'],
@@ -133,9 +157,40 @@ const demoCards = samples.map((row, rank) => {
   };
 });
 
-const timeZone = 'Asia/Singapore';
-const days = new Intl.DateTimeFormat('en-CA', {timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
-const today = () => days.format(new Date());
+
+function sourceUrl(raw, origin) {
+  try {
+    if (typeof raw!=='string' || !raw.trim()) throw new Error();
+    const url = new URL(raw,origin);
+    if (url.protocol==='https:' && !url.username && !url.password) return url;
+  } catch {}
+  throw new Error('Feed URL must use HTTPS');
+}
+
+function cardRow(row, date) {
+  const required=['id','productId','product','releaseDate','playerId','player','name','number','team','sourceUrl'];
+  if (!row || required.some(key=>typeof row[key]!=='string' || !row[key].trim() || row[key].length>250)) throw new Error('Feed card metadata is incomplete');
+  if (!validDate(row.releaseDate) || !/\bTopps\b/i.test(row.product) || !Object.hasOwn(teams,row.team)) throw new Error('Feed card scope is invalid');
+  const link=sourceUrl(row.sourceUrl);
+  if (!['sportscardspro.com','www.sportscardspro.com'].includes(link.hostname) || !link.pathname.startsWith('/game/basketball-cards-')) throw new Error('Card source is invalid');
+  if (row.releaseDate<cutoff(date) || row.releaseDate>date) return null;
+  const price = key => {
+    const value = row.prices?.[key];
+    if (value==null) return null;
+    if (!Number.isSafeInteger(value) || value<0) throw new Error('Prices must use nonnegative USD cents');
+    return value;
+  };
+  link.search='';
+  link.hash='';
+  const image=row.image ? sourceUrl(row.image) : null;
+  if (image) {
+    image.search='';
+    image.hash='';
+  }
+  return {...row,teamName:teams[row.team],playerZh:String(row.playerZh || '').slice(0,120),parallel:String(row.parallel || '').slice(0,120),
+    rookie:row.rookie===true ? 1:0,image:image?.href??null,sourceUrl:link.href,raw:price('raw'),grade9:price('grade9'),psa10:price('psa10')};
+}
+
 const pageSize = 16;
 const grades = new Set(['raw','grade9','psa10']);
 const columns = 'c.id,c.product_id AS productId,c.product,c.release_date AS releaseDate,c.team,c.team_name AS teamName,c.player_id AS playerId,c.player,c.player_zh AS playerZh,c.name,c.number,c.parallel,c.rookie,c.image,c.source_url AS sourceUrl';
@@ -151,13 +206,6 @@ const commonHeaders = {
 };
 const json = (data,status=200) => Response.json(data,{status,headers:{...commonHeaders,'Cache-Control':'private, no-store'}});
 const rows = async (db,sql,parameters=[]) => (await db.prepare(sql).bind(...parameters).all()).results;
-const dayAdd = (date,delta) => new Date(Date.parse(date+'T12:00:00Z') + delta*86400000).toISOString().slice(0,10);
-const cutoff = date => {
-  const [year, month, day] = date.split('-').map(Number);
-  const last = new Date(Date.UTC(year-3,month,0)).getUTCDate();
-  return new Date(Date.UTC(year-3,month-1,Math.min(day,last))).toISOString().slice(0,10);
-};
-const validDate = date => typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date)) && dayAdd(date,0)===date;
 const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
 
 function demoQuote(card, grade, date) {
@@ -167,16 +215,6 @@ function demoQuote(card, grade, date) {
     day:dayAdd(date,index-7),
     price:Math.round(base * (factor + (index < 6 ? (card.rank % 4 - 2) * (index % 2 ? .017 : -.020) : 0)))
   }));
-}
-function stats(history,date) {
-  const byDay = new Map(history.map(item=>[item.day,item.price]));
-  const price = byDay.get(date) ?? null;
-  const prev = byDay.get(dayAdd(date,-1));
-  const window = history.filter(item=>item.day >= dayAdd(date,-6) && item.day <= date && item.price!==null);
-  return {
-    price, avg:window.length ? window.reduce((sum,item)=>sum+item.price,0)/window.length : null,
-    days:window.length, change:price !== null && prev > 0 ? (price/prev-1)*100 : null
-  };
 }
 function facets(cards,options) {
   const inProduct = cards.filter(c=>!options.product || c.productId===options.product);
@@ -272,32 +310,6 @@ async function detail(db,id,grade,date,latest) {
   const history=await rows(db,'SELECT s.day,q.'+grade+' AS price FROM quotes q JOIN snapshots s ON s.run_id=q.run_id WHERE q.card_id=? AND s.day BETWEEN ? AND ? ORDER BY s.day',
     [id,dayAdd(date,-7),date]);
   return json({card:{...card,...stats(history,date)},history,mode:'live'});
-}
-
-function sourceUrl(raw, origin) {
-  try {
-    const url = new URL(raw,origin);
-    if (url.protocol==='https:' && !url.username && !url.password) return url;
-  } catch {}
-  throw new Error('Feed URL must use HTTPS');
-}
-function cardRow(row, date) {
-  const required=['id','productId','product','releaseDate','playerId','player','name','number','team','sourceUrl'];
-  if (!row || required.some(key=>typeof row[key]!=='string' || !row[key].trim() || row[key].length>250)) throw new Error('Feed card metadata is incomplete');
-  if (!validDate(row.releaseDate) || !/Topps/i.test(row.product) || !teams[row.team]) throw new Error('Feed card scope is invalid');
-  const link=sourceUrl(row.sourceUrl);
-  if (!['sportscardspro.com','www.sportscardspro.com'].includes(link.hostname) || !link.pathname.startsWith('/game/basketball-cards-')) throw new Error('Card source is invalid');
-  if (row.releaseDate<cutoff(date) || row.releaseDate>date) return null;
-  const price = key => {
-    const value = row.prices?.[key];
-    if (value==null) return null;
-    if (!Number.isSafeInteger(value) || value<0) throw new Error('Prices must use nonnegative USD cents');
-    return value;
-  };
-  const teamName=teams[row.team];
-  return {...row,teamName,playerZh:String(row.playerZh || '').slice(0,120),parallel:String(row.parallel || '').slice(0,120),
-    rookie:row.rookie===true ? 1:0,image:row.image ? sourceUrl(row.image).href : null, sourceUrl:link.href,
-    raw:price('raw'),grade9:price('grade9'),psa10:price('psa10')};
 }
 
 async function saveCards(db,runId,items) {
@@ -432,7 +444,7 @@ const localWorker = {
   }
 };
 
-const fetchDemo = (path, options) => localWorker.fetch(new Request(new URL(path,'https://courtside.local'), options), {});
+const fetchMarket = (path, options) => localWorker.fetch(new Request(new URL(path,'https://courtside.local'), options), {});
 const $ = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const state = {mode:'product',view:'grid',product:'',team:'',player:'',grade:'raw',sort:'featured',q:'',page:1};
@@ -517,7 +529,9 @@ function showResults(data){
     ? (data.sourceConfigured?'等待首份快照':'示例行情 · 等待接入')
     : (data.asOf===data.today ? '行情已更新 · '+data.asOf : '最近采集 · '+data.asOf);
   status.innerHTML='<i></i> '+safe(statusLabel);
-  $('#result-mode').textContent=data.mode==='demo'?'演示报价':data.asOf===data.today?'':'今日待更新';
+  $('#result-mode').textContent=data.mode==='demo'?'演示报价':
+    (data.asOf===data.today?'SportsCardsPro · '+data.asOf:'最近快照 '+data.asOf+' · 今日待更新');
+  $('#result-mode').classList.toggle('live',data.mode==='live'&&data.asOf===data.today);
   $('#set-count').textContent=countFmt.format(data.summary.products);
   $('#team-count').textContent=countFmt.format(data.summary.teams);
   $('#card-count').textContent=countFmt.format(data.summary.cards);
@@ -541,7 +555,7 @@ async function refresh(){
   const params=new URLSearchParams();
   for (const name of ['product','team','player','grade','sort','q','page']) if(state[name]) params.set(name,state[name]);
   try{
-    const res=await fetchDemo('/api/cards?'+params,{signal:request.signal});
+    const res=await fetchMarket('/api/cards?'+params,{signal:request.signal});
     if(!res.ok) throw new Error('Price list request failed');
     const data=await res.json();
     if (request.signal.aborted) return;
@@ -626,7 +640,7 @@ async function openCard(id){
   const grade=state.grade;
   showDialog('<div class="dialog-heading"><h2 id="dialog-title">正在读取卡牌</h2></div>');
   try {
-    const res=await fetchDemo('/api/cards/'+encodeURIComponent(id)+'?grade='+grade,{signal:call.signal});
+    const res=await fetchMarket('/api/cards/'+encodeURIComponent(id)+'?grade='+grade,{signal:call.signal});
     if(!res.ok)throw new Error('Detail request failed');
     const data=await res.json();
     if(call.signal.aborted)return;

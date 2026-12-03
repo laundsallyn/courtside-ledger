@@ -1,0 +1,61 @@
+name: Courtside Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      collect:
+        description: Collect today's licensed SportsCardsPro snapshot before publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: courtside-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name != 'schedule' || vars.SCP_REPUBLICATION_ALLOWED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check market build
+        run: |
+          npm run build
+          npm test
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Prepare licensed prices and static site
+        run: node scripts/build-pages.mjs _site
+        env:
+          COURTSIDE_PAGES_URL: ${{ steps.pages.outputs.base_url }}
+          COLLECT_DAILY: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.collect) }}
+          SCP_REPUBLICATION_ALLOWED: ${{ vars.SCP_REPUBLICATION_ALLOWED }}
+          SCP_FEED_URL: ${{ secrets.SCP_FEED_URL }}
+          SCP_FEED_TOKEN: ${{ secrets.SCP_FEED_TOKEN }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Publish Courtside
+        id: deploy
+        uses: actions/deploy-pages@v4

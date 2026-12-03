@@ -82,7 +82,9 @@ function showResults(data){
     ? (data.sourceConfigured?'等待首份快照':'示例行情 · 等待接入')
     : (data.asOf===data.today ? '行情已更新 · '+data.asOf : '最近采集 · '+data.asOf);
   status.innerHTML='<i></i> '+safe(statusLabel);
-  $('#result-mode').textContent=data.mode==='demo'?'演示报价':data.asOf===data.today?'':'今日待更新';
+  $('#result-mode').textContent=data.mode==='demo'?'演示报价':
+    (data.asOf===data.today?'SportsCardsPro · '+data.asOf:'最近快照 '+data.asOf+' · 今日待更新');
+  $('#result-mode').classList.toggle('live',data.mode==='live'&&data.asOf===data.today);
   $('#set-count').textContent=countFmt.format(data.summary.products);
   $('#team-count').textContent=countFmt.format(data.summary.teams);
   $('#card-count').textContent=countFmt.format(data.summary.cards);
