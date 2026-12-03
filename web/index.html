@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103f34">
+<meta name="description" content="按产品、球队和球员查看近三年 Topps NBA 球星卡的价格和走势。">
+<title>Courtside 球星卡行情</title>
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" type="module"></script>
+</head>
+<body>
+<header class="masthead"><div class="wrap nav">
+  <a class="brand" href="/" aria-label="Courtside 首页"><span class="brand-icon" aria-hidden="true">◈</span><span>COURTSIDE<small>球星卡行情</small></span></a>
+  <nav aria-label="网站导航"><a href="#market" class="nav-current">行情浏览</a><button id="about" class="nav-link" type="button">数据说明</button></nav>
+  <div class="nav-status" id="status"><i></i> 正在读取行情</div>
+</div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-copy">
+      <div class="hero-label"><span></span> NBA · TOPPS BASKETBALL</div>
+      <h1 id="hero-heading">球星卡<span>行情</span></h1>
+      <p>追踪近三年 Topps NBA 球星卡。按系列挑卡，或从主队出发，查看球员在各产品的行情。</p>
+      <a class="primary" href="#market">浏览球星卡</a>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="court-lines"></div><div class="hero-print">COURTSIDE</div><div class="hero-cards">
+      <img class="hero-card left" src="https://storage.googleapis.com/images.pricecharting.com/kda3tcpsvfzbfzb3/1600.jpg" alt="" width="154" height="214">
+      <img class="hero-card right" src="https://storage.googleapis.com/images.pricecharting.com/n47hl7uhbqaknpdc/1600.jpg" alt="" width="154" height="214">
+      <img class="hero-card middle" src="https://storage.googleapis.com/images.pricecharting.com/fpvy7hgxdnmttssj/1600.jpg" alt="" width="154" height="214">
+    </div></div>
+  </section>
+  <section class="summary" aria-label="目录概况">
+    <div><span class="metric-icon" data-icon="layers"></span><div><span>产品系列</span><strong id="set-count">—</strong></div></div>
+    <div><span class="metric-icon" data-icon="team"></span><div><span>覆盖球队</span><strong id="team-count">—</strong></div></div>
+    <div><span class="metric-icon" data-icon="card"></span><div><span>收录卡牌</span><strong id="card-count">—</strong></div></div>
+    <div><span class="metric-icon" data-icon="clock"></span><div><span>计划采集 · 新加坡时间</span><strong>每日 10:00</strong></div></div>
+  </section>
+
+  <section id="market" aria-labelledby="market-heading">
+    <div class="section-heading"><div><span class="eyebrow">MARKET EXPLORER</span><h2 id="market-heading">球星卡行情</h2></div><span class="currency">USD · 美元</span></div>
+    <div class="explorer">
+      <div class="explorer-top">
+        <div class="mode" role="group" aria-label="浏览方式">
+          <button data-mode="product" type="button" aria-pressed="true"><span data-icon="layers"></span>按产品浏览</button>
+          <button data-mode="team" type="button" aria-pressed="false"><span data-icon="team"></span>按球队浏览</button>
+        </div>
+        <form class="search" id="search-form" role="search"><span data-icon="search"></span><input id="search" type="search" aria-label="搜索卡牌" placeholder="搜索球员、卡名或编号"><button type="submit" class="sr-only">搜索</button></form>
+      </div>
+      <div class="filters">
+        <label id="product-field">产品系列<select id="product"></select></label>
+        <label>球队<select id="team"></select></label>
+        <label>球员<select id="player"></select></label>
+        <label>估值品相<select id="grade"><option value="raw">裸卡 · Ungraded</option><option value="grade9">Grade 9</option><option value="psa10">PSA 10</option></select></label>
+        <button type="button" class="reset" id="reset"><span data-icon="reset"></span>清空筛选</button>
+      </div>
+    </div>
+    <div class="results-bar"><div><strong id="result-count" aria-live="polite">读取中</strong><span id="result-mode" class="result-mode"></span></div>
+      <div class="result-actions"><label class="sr-only" for="sort">排序</label><select id="sort"><option value="featured">默认排序</option><option value="price">价格从高到低</option><option value="avg">7 日均价从高到低</option><option value="change">涨跌幅从高到低</option><option value="new">最新发行</option><option value="name">球员 A–Z</option></select>
+      <div class="views" role="group" aria-label="展示样式"><button data-view="grid" type="button" aria-label="卡片视图" aria-pressed="true"><span data-icon="grid"></span></button><button data-view="table" type="button" aria-label="表格视图" aria-pressed="false"><span data-icon="list"></span></button></div></div>
+    </div>
+    <div id="results" class="results" aria-busy="true"></div>
+    <nav id="pagination" class="pagination" aria-label="卡牌分页" hidden><button id="previous" type="button">上一页</button><span id="page-label"></span><button id="next" type="button">下一页</button></nav>
+  </section>
+</main>
+<footer class="wrap"><span>COURTSIDE · 球星卡行情</span><a href="https://www.sportscardspro.com/brand/basketball-cards/topps" target="_blank" rel="noopener noreferrer">SportsCardsPro 产品目录</a></footer>
+<dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><form method="dialog" class="dialog-close"><button aria-label="关闭" type="submit">×</button></form></dialog>
+</body>
+</html>

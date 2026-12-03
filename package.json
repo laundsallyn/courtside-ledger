@@ -1,0 +1,10 @@
+{
+  "name": "courtside-ledger",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test --test-isolation=none",
+    "dev": "node scripts/preview.mjs"
+  }
+}

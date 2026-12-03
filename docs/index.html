@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103f34">
+<meta name="description" content="按产品、球队和球员查看近三年 Topps NBA 球星卡的价格和走势。">
+<title>Courtside 球星卡行情</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+:root{--paper:#f4f6f3;--white:#fff;--ink:#15241f;--muted:#5a6b63;--line:#dfe7e1;--forest:#134637;--light:#dbf49e;--accent:#276c52;--up:#166745;--down:#a53a42;--sans:"DM Sans","Microsoft YaHei","PingFang SC",sans-serif;--display:"Barlow Condensed","DM Sans",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px}button,input,select{font:inherit}button,select{cursor:pointer}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #63976a;outline-offset:3px}button:disabled{cursor:default;opacity:.45}[hidden]{display:none!important}h1,h2,h3,p{margin:0}.wrap{width:min(1320px,calc(100% - 104px));margin:auto}.masthead{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.nav{min-height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px}.brand{display:inline-flex;align-items:center;gap:10px;justify-self:start;font-family:var(--display);font-size:1.66rem;font-weight:800;letter-spacing:.04em;line-height:.86}.brand small{display:block;font:700 .68rem var(--sans);letter-spacing:.18em;margin-top:6px}.brand-icon{width:39px;height:39px;display:grid;place-items:center;background:var(--forest);color:var(--light);border-radius:10px;font:1.6rem/1 sans-serif}.nav nav{display:flex;align-items:center;gap:30px;height:100%;font-size:.9rem;font-weight:700}.nav nav>*{display:grid;place-items:center;height:100%;padding:0 6px;position:relative;white-space:nowrap}.nav-current:after{content:"";height:3px;position:absolute;bottom:0;inset-inline:5px;background:#38785c;border-radius:3px 3px 0 0}.nav-link{border:0;background:none;color:var(--muted)}.nav-status{justify-self:end;background:#edf3ec;border:1px solid #e2ebe0;border-radius:100px;color:#355345;font-size:.82rem;font-weight:700;padding:7px 11px;white-space:nowrap}.nav-status i,.hero-label span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#609164;margin-right:4px}.nav-status.preview i{background:#aa7328}
+.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(350px,1fr) minmax(0,1fr);overflow:hidden;min-height:314px;margin-top:28px;border-radius:22px;background:#103a30;color:#fff;box-shadow:0 12px 35px #213a2717}.hero-copy{padding:40px 46px;position:relative;z-index:2;align-self:center}.hero-label{display:flex;align-items:center;gap:8px;color:#daefae;font-size:.77rem;font-weight:800;letter-spacing:.15em;margin-bottom:14px}.hero-label span{background:#c4eb86}.hero h1{font-size:clamp(2.8rem,5vw,4.4rem);letter-spacing:-.065em;font-weight:900;line-height:1.05}.hero h1 span{color:#d6f292}.hero p{max-width:385px;color:#daebe4;margin:16px 0 23px;line-height:1.75;font-size:1rem}.primary{display:inline-block;background:var(--light);color:#142c20;font-size:.9rem;font-weight:800;border-radius:8px;padding:11px 18px}.primary:hover{background:#ebffc2}.hero-art{position:relative;min-height:100%;background:radial-gradient(ellipse at 53% 49%,#579262 0%,#225e49 43%,#103a30 75%)}.court-lines{position:absolute;inset:-44px -45px -41px -38px;transform:rotate(-16deg);background:repeating-linear-gradient(90deg,#e2f6ce0c 0 1px,transparent 1px 47px),repeating-linear-gradient(0deg,#e2f6ce0b 0 1px,transparent 1px 47px);mask-image:linear-gradient(90deg,transparent,#000 23%,#000)}.court-lines:before{content:"";position:absolute;width:74%;height:80%;left:24%;top:9%;border:2px solid #c3edb22b;border-radius:50%}.court-lines:after{content:"";position:absolute;width:40%;height:75%;left:49%;top:12%;border:2px solid #c3edb22b}.hero-print{position:absolute;bottom:-30px;right:12px;color:#edffe911;font:800 clamp(4rem,10vw,8.8rem)/1 var(--display);letter-spacing:-.035em}.hero-cards{position:absolute;left:48%;top:51%;transform:translate(-50%,-50%);display:grid;place-items:center;width:1px;height:1px}.hero-card{grid-area:1/1;background:#466c55;display:block;object-fit:cover;border-radius:8px;border:2px solid #dcebe2;width:clamp(116px,12.7vw,177px);height:auto;aspect-ratio: .715;box-shadow:0 13px 24px #071812a8}.hero-card.left{transform:translate(-85px,7px) rotate(-21deg) scale(.9)}.hero-card.right{transform:translate(86px,5px) rotate(19deg) scale(.9)}.hero-card.middle{transform:translate(0,-3px) rotate(-3deg);z-index:1;border-color:#e7f9bc}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 31px}.summary>div{display:flex;align-items:center;gap:13px;min-width:0;background:var(--white);border:1px solid var(--line);border-radius:13px;padding:16px}.metric-icon{display:grid;place-items:center;width:40px;height:40px;flex:none;color:#2e6e54;background:#eaf3e9;border-radius:9px}.summary div div{display:grid;gap:4px}.summary div div span{color:var(--muted);font-size:.84rem;font-weight:600}.summary strong{font-size:1.22rem;letter-spacing:-.03em;line-height:1.15}.icon{width:18px;height:18px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.metric-icon .icon{width:21px;height:21px}
+#market{scroll-margin-top:94px}.section-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:13px}.section-heading h2{font-size:1.7rem;letter-spacing:-.035em;margin-top:3px}.eyebrow{font-size:.74rem;font-weight:800;letter-spacing:.16em;color:var(--accent)}.currency{font-size:.84rem;color:var(--muted);font-weight:700;padding-bottom:4px}.explorer{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:15px 16px 16px}.explorer-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #e9ede8}.mode,.views{display:inline-flex;gap:3px;background:#eff3ed;padding:3px;border:1px solid #e5ebe3;border-radius:9px}.mode button,.views button{display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;color:#4e6256;font-size:.875rem;font-weight:700;padding:8px 12px;border-radius:6px;white-space:nowrap}.mode button[aria-pressed=true]{background:var(--forest);color:#fff}.views button{padding:6px 8px}.views button[aria-pressed=true]{background:#fff;color:var(--forest);box-shadow:0 1px 3px #12352723}.search{width:min(340px,100%);display:flex;align-items:center;gap:8px;background:#f6f8f5;border:1px solid var(--line);border-radius:8px;padding:0 11px;color:#527061}.search input{width:100%;min-width:0;border:0;background:none;color:var(--ink);font-size:.9rem;padding:10px 1px}.search input:focus-visible{outline:0}.search:focus-within{outline:2px solid #63976a;outline-offset:2px}.search .icon{flex:none}.filters{display:flex;gap:12px;padding-top:13px;align-items:flex-end}.filters label{min-width:0;flex:1;color:#41564b;font-size:.85rem;font-weight:700;display:grid;gap:5px}.filters label:first-child{flex:1.35}select{appearance:none;min-width:0;color:var(--ink);font-size:.89rem;border:1px solid var(--line);border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2350695e' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center;padding:9px 27px 9px 10px;text-overflow:ellipsis}.reset{white-space:nowrap;display:flex;align-items:center;gap:6px;background:none;border:0;color:#3b6352;font-weight:750;font-size:.86rem;padding:10px 2px 10px 5px}.reset:hover,.nav-link:hover{color:#164e3c;text-decoration:underline;text-underline-offset:4px}.results-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:17px 0 12px}.results-bar strong{font-size:.94rem}.result-mode{display:inline-block;color:#7c582c;background:#f9ebd5;border-radius:5px;font-size:.76rem;font-weight:700;margin-left:8px;padding:3px 6px}.result-mode:empty{display:none}.result-actions{display:flex;align-items:center;gap:8px}.result-actions select{padding-block:7px}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.results.table{display:block;overflow:auto;border:1px solid var(--line);border-radius:13px;background:#fff}.tile{overflow:hidden;min-width:0;border:1px solid var(--line);background:var(--white);border-radius:13px;transition:box-shadow .16s,border-color .16s}.tile:hover{border-color:#b0cbb9;box-shadow:0 6px 20px #17362711}.art-button{position:relative;display:grid;place-items:center;width:100%;height:169px;border:0;border-bottom:1px solid #e7ece7;background:radial-gradient(ellipse at center,#f8faf8 2%,#e7eee7 80%);overflow:hidden}.art-button img,.art-button .no-image{height:144px;width:auto;aspect-ratio:.714;object-fit:contain;border-radius:4px;filter:drop-shadow(2px 6px 7px #1b3c2e38);transition:transform .2s}.art-button:hover img{transform:scale(1.055)}.no-image{display:grid;place-items:center;background:#dae7dc;border:1px solid #bdcfc0;color:#4a6656;min-width:36px;aspect-ratio:.714;border-radius:4px;font-size:.73rem;font-weight:700}.tag{position:absolute;z-index:1;top:10px;left:10px;border:1px solid #d6e7d6;border-radius:5px;background:#f6fcf1;color:#38644d;font-weight:800;font-size:.72rem;padding:3px 6px}.tile-body{padding:12px 12px 13px}.tile h3{margin:3px 0;font-size:1rem;line-height:1.25}.text-button{display:inline;text-align:left;padding:0;background:none;border:0;color:var(--ink);font-weight:800}.text-button:hover{text-decoration:underline;text-underline-offset:3px}.card-context,.card-team{display:block;color:var(--muted);font-size:.77rem;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card-context{font-weight:700}.card-team{margin-top:6px}.quote{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid #e9eee9}.quote span,.detail-prices span{display:block;color:var(--muted);font-size:.75rem;margin-bottom:3px}.quote strong{font-size:1.03rem;line-height:1.2;font-variant-numeric:tabular-nums}.tile-end{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:9px}.movement{display:inline-block;border-radius:5px;padding:3px 6px;background:#ebf0eb;color:#526158;white-space:nowrap;font-weight:800;font-size:.78rem;font-variant-numeric:tabular-nums}.movement.up{background:#e5f4e8;color:var(--up)}.movement.down{background:#f9eaea;color:var(--down)}.spark{width:64px;height:19px;color:#4b8b68}.spark.down{color:#a95157}.empty{grid-column:1/-1;padding:40px 18px;border:1px dashed #b7cbbc;color:var(--muted);text-align:center;border-radius:13px}.empty strong{display:block;color:var(--ink);margin-bottom:7px}table{width:100%;border-collapse:collapse;min-width:670px;text-align:left}th{color:var(--muted);font-weight:750;background:#f5f8f3;font-size:.84rem}td,th{padding:10px 14px;border-bottom:1px solid #e7ede7}tr:last-child td{border-bottom:0}.thumb{height:52px;width:37px;object-fit:contain;vertical-align:middle}.table-card{display:flex;align-items:center;gap:10px}.num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750}.pagination{display:flex;justify-content:center;align-items:center;gap:13px;margin-top:20px;color:var(--muted);font-size:.87rem}.pagination button{border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--forest);font-weight:750;padding:7px 12px}footer.wrap{display:flex;justify-content:space-between;gap:12px;margin-top:35px;padding:21px 0 27px;border-top:1px solid var(--line);color:var(--muted);font-size:.83rem}footer a{text-decoration:underline;text-underline-offset:3px}
+dialog{position:fixed;border:1px solid var(--line);border-radius:16px;padding:25px;width:min(670px,calc(100% - 28px));max-height:88dvh;box-shadow:0 26px 90px #122c2477;color:var(--ink)}dialog::backdrop{background:#0b211bbe}.dialog-close{position:absolute;top:12px;right:13px}.dialog-close button{border:1px solid var(--line);border-radius:7px;background:#f2f6f0;color:var(--forest);height:32px;width:32px;font-size:1.2rem;font-weight:700}.dialog-heading{padding-right:40px;margin-bottom:12px}.dialog-heading h2{line-height:1.2;font-size:1.4rem;margin-top:4px}.dialog-copy{color:var(--muted);line-height:1.7;font-size:.94rem}.dialog-copy p{margin:8px 0}.dialog-copy a,.source{text-decoration:underline;text-underline-offset:3px;color:var(--forest);font-weight:700}.detail-layout{display:grid;grid-template-columns:115px minmax(0,1fr);gap:16px}.detail-image{width:115px;aspect-ratio:.714;object-fit:contain;border-radius:5px}.detail-prices{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);margin:13px 0}.detail-prices strong{font-size:1.16rem}.history-chart{display:block;width:100%;max-height:164px;margin:11px 0 5px;background:#f3f7f2;border-radius:9px}.history-days{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:4px 0 12px}.history-days div{text-align:center;padding:3px 1px;color:var(--muted);font-size:.70rem}.history-days strong{display:block;color:var(--ink);font-size:.71rem}.detail-note{font-size:.79rem;color:var(--muted);margin:9px 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:990px){.wrap{width:calc(100% - 52px)}.hero-copy{padding:32px}.summary>div{padding:11px;gap:8px}.metric-icon{width:34px;height:34px}.filters{gap:8px}.results{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.wrap{width:calc(100% - 30px)}.nav{min-height:61px;gap:8px;grid-template-columns:1fr auto}.brand{font-size:1.35rem}.brand-icon{width:32px;height:32px}.nav nav{grid-row:1;grid-column:2;gap:10px}.nav-status{display:none}.hero{margin-top:14px;border-radius:14px;min-height:260px;grid-template-columns:1fr .62fr}.hero-copy{padding:21px 15px 21px 21px}.hero p{font-size:.88rem}.hero h1{font-size:2.6rem}.hero-card{width:clamp(83px,17vw,124px)}.hero-card.left{transform:translate(-35px,7px) rotate(-17deg) scale(.88)}.hero-card.right{transform:translate(35px,7px) rotate(16deg) scale(.88)}.summary{grid-template-columns:repeat(2,1fr);margin-bottom:22px;gap:7px}.filters{display:grid;grid-template-columns:1fr 1fr}.reset{justify-self:start}.explorer{padding:10px}.results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.art-button{height:145px}.art-button img,.art-button .no-image{height:122px}.tile-body{padding:9px}.quote strong{font-size:.9rem}.result-mode{margin:4px 0 0;display:table}.results-bar{align-items:flex-end}}
+@media(max-width:430px){.explorer-top{align-items:stretch;flex-direction:column}.search{width:100%}.mode button{flex:1;padding-inline:6px}.hero{grid-template-columns:1fr .48fr}.hero-copy{padding-left:15px}.hero h1{font-size:2.15rem}.hero-card.right{display:none}.hero-cards{left:58%}.tile h3{font-size:.9rem}.quote{gap:4px}.spark{width:42px}.detail-layout{grid-template-columns:78px minmax(0,1fr);gap:10px}.detail-image{width:78px}.detail-prices{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+.hero-cards{display:block;transform:none}.hero-card{position:absolute;top:0;left:0;translate:-50% -50%}
+
+</style>
+
+</head>
+<body>
+<header class="masthead"><div class="wrap nav">
+  <a class="brand" href="#" aria-label="Courtside 首页"><span class="brand-icon" aria-hidden="true">◈</span><span>COURTSIDE<small>球星卡行情</small></span></a>
+  <nav aria-label="网站导航"><a href="#market" class="nav-current">行情浏览</a><button id="about" class="nav-link" type="button">数据说明</button></nav>
+  <div class="nav-status" id="status"><i></i> 正在读取行情</div>
+</div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-copy">
+      <div class="hero-label"><span></span> NBA · TOPPS BASKETBALL</div>
+      <h1 id="hero-heading">球星卡<span>行情</span></h1>
+      <p>追踪近三年 Topps NBA 球星卡。按系列挑卡，或从主队出发，查看球员在各产品的行情。</p>
+      <a class="primary" href="#market">浏览球星卡</a>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="court-lines"></div><div class="hero-print">COURTSIDE</div><div class="hero-cards">
+      <img class="hero-card left" src="https://storage.googleapis.com/images.pricecharting.com/kda3tcpsvfzbfzb3/1600.jpg" alt="" width="154" height="214">
+      <img class="hero-card right" src="https://storage.googleapis.com/images.pricecharting.com/n47hl7uhbqaknpdc/1600.jpg" alt="" width="154" height="214">
+      <img class="hero-card middle" src="https://storage.googleapis.com/images.pricecharting.com/fpvy7hgxdnmttssj/1600.jpg" alt="" width="154" height="214">
+    </div></div>
+  </section>
+  <section class="summary" aria-label="目录概况">
+    <div><span class="metric-icon" data-icon="layers"></span><div><span>产品系列</span><strong id="set-count">—</strong></div></div>
+    <div><span class="metric-icon" data-icon="team"></span><div><span>覆盖球队</span><strong id="team-count">—</strong></div></div>
+    <div><span class="metric-icon" data-icon="card"></span><div><span>收录卡牌</span><strong id="card-count">—</strong></div></div>
+    <div><span class="metric-icon" data-icon="clock"></span><div><span>计划采集 · 新加坡时间</span><strong>每日 10:00</strong></div></div>
+  </section>
+
+  <section id="market" aria-labelledby="market-heading">
+    <div class="section-heading"><div><span class="eyebrow">MARKET EXPLORER</span><h2 id="market-heading">球星卡行情</h2></div><span class="currency">USD · 美元</span></div>
+    <div class="explorer">
+      <div class="explorer-top">
+        <div class="mode" role="group" aria-label="浏览方式">
+          <button data-mode="product" type="button" aria-pressed="true"><span data-icon="layers"></span>按产品浏览</button>
+          <button data-mode="team" type="button" aria-pressed="false"><span data-icon="team"></span>按球队浏览</button>
+        </div>
+        <form class="search" id="search-form" role="search"><span data-icon="search"></span><input id="search" type="search" aria-label="搜索卡牌" placeholder="搜索球员、卡名或编号"><button type="submit" class="sr-only">搜索</button></form>
+      </div>
+      <div class="filters">
+        <label id="product-field">产品系列<select id="product"></select></label>
+        <label>球队<select id="team"></select></label>
+        <label>球员<select id="player"></select></label>
+        <label>估值品相<select id="grade"><option value="raw">裸卡 · Ungraded</option><option value="grade9">Grade 9</option><option value="psa10">PSA 10</option></select></label>
+        <button type="button" class="reset" id="reset"><span data-icon="reset"></span>清空筛选</button>
+      </div>
+    </div>
+    <div class="results-bar"><div><strong id="result-count" aria-live="polite">读取中</strong><span id="result-mode" class="result-mode"></span></div>
+      <div class="result-actions"><label class="sr-only" for="sort">排序</label><select id="sort"><option value="featured">默认排序</option><option value="price">价格从高到低</option><option value="avg">7 日均价从高到低</option><option value="change">涨跌幅从高到低</option><option value="new">最新发行</option><option value="name">球员 A–Z</option></select>
+      <div class="views" role="group" aria-label="展示样式"><button data-view="grid" type="button" aria-label="卡片视图" aria-pressed="true"><span data-icon="grid"></span></button><button data-view="table" type="button" aria-label="表格视图" aria-pressed="false"><span data-icon="list"></span></button></div></div>
+    </div>
+    <div id="results" class="results" aria-busy="true"></div>
+    <nav id="pagination" class="pagination" aria-label="卡牌分页" hidden><button id="previous" type="button">上一页</button><span id="page-label"></span><button id="next" type="button">下一页</button></nav>
+  </section>
+</main>
+<footer class="wrap"><span>COURTSIDE · 球星卡行情</span><a href="https://www.sportscardspro.com/brand/basketball-cards/topps" target="_blank" rel="noopener noreferrer">SportsCardsPro 产品目录</a></footer>
+<dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><form method="dialog" class="dialog-close"><button aria-label="关闭" type="submit">×</button></form></dialog>
+<script type="module">
+const sets = {
+  chrome25: ['2025–26 Topps Chrome', '2025-12-18', '2025-topps-chrome'],
+  update25: ['2025–26 Topps Chrome Update', '2026-08-06', '2025-topps-chrome-update'],
+  flagship25: ['2025–26 Topps Basketball', '2025-10-23', '2025-topps'],
+  flagship26: ['2026–27 Topps Flagship', '2026-10-22', '2026-topps-flagship'],
+  chrome23: ['2023–24 Topps Chrome', '2024-08-28', '2023-topps-chrome']
+};
+const teams = {
+  ATL:'老鹰', BOS:'凯尔特人', BKN:'篮网', CHA:'黄蜂', CHI:'公牛', CLE:'骑士', DAL:'独行侠', DEN:'掘金', DET:'活塞',
+  GSW:'勇士', HOU:'火箭', IND:'步行者', LAC:'快船', LAL:'湖人', MEM:'灰熊', MIA:'热火', MIL:'雄鹿', MIN:'森林狼',
+  NOP:'鹈鹕', NYK:'尼克斯', OKC:'雷霆', ORL:'魔术', PHI:'76人', PHX:'太阳', POR:'开拓者', SAC:'国王',
+  SAS:'马刺', TOR:'猛龙', UTA:'爵士', WAS:'奇才', SEA:'超音速', NJN:'新泽西篮网', VAN:'温哥华灰熊', WSB:'华盛顿子弹', NOH:'新奥尔良黄蜂', CHH:'夏洛特黄蜂'
+};
+const players = {
+  cooper: ['Cooper Flagg', '库珀·弗拉格', 'DAL'],
+  victor: ['Victor Wembanyama', '维克托·文班亚马', 'SAS'],
+  steph: ['Stephen Curry', '斯蒂芬·库里', 'GSW'],
+  lebron: ['LeBron James', '勒布朗·詹姆斯', 'LAL'],
+  dylan: ['Dylan Harper', '迪伦·哈珀', 'SAS'],
+  vj: ['VJ Edgecombe', 'VJ·埃奇库姆', 'PHI'],
+  kon: ['Kon Knueppel', '康·克尼佩尔', 'CHA'],
+  hansen: ['Yang Hansen', '杨瀚森', 'POR']
+};
+const samples = [
+  ['chrome25','cooper','251','RayWave Refractor',true,'fpvy7hgxdnmttssj','cooper-flagg-raywave-refractor-251',12450,7],
+  ['chrome25','victor','221','Refractor',false,'wztemnw3weqt4424','victor-wembanyama-refractor-221',6435,5],
+  ['chrome25','steph','201','Refractor',false,'n47hl7uhbqaknpdc','stephen-curry-refractor-201',7230,-4],
+  ['chrome25','lebron','127','Refractor',false,'kda3tcpsvfzbfzb3','lebron-james-refractor-127',6890,3],
+  ['chrome25','dylan','252','X-Fractor',true,'5rj2ujrruy7je42m','dylan-harper-x-fractor-252',4520,-5],
+  ['chrome25','vj','253','Refractor',true,'4cf4rvupkx6jyh4i','vj-edgecombe-refractor-253',3860,8],
+  ['chrome25','kon','254','Base',true,'m2bhlcxurgvayppw','kon-knueppel-254',275,-5],
+  ['flagship25','cooper','RTS-1','Rise to Stardom',true,'qy3l2z37htnndc5f','cooper-flagg-rts-1',710,3,'2025-topps-rise-to-stardom'],
+  ['flagship25','hansen','RTS-16','Rise to Stardom',true,'corroiqbmlftaaeoypee','yang-hansen-rts-16',210,-3,'2025-topps-rise-to-stardom'],
+  ['update25','cooper','151','Refractor',true,'6bopl7usn3netlcn','cooper-flagg-refractor-151',9680,7],
+  ['update25','victor','22','Refractor',false,'6dm2x7gv3abu6mp6','victor-wembanyama-refractor-22',4630,3],
+  ['flagship26','lebron','57','SP',false,'corriud2lpi7wbyizvvx','lebron-james-sp-57',41890,8,undefined,'PHI'],
+  ['flagship26','cooper','157','Base',false,'hbo525dxw4rdc2ct','cooper-flagg-157',215,-5],
+  ['chrome23','victor','1','Base',true,'77fqaaxzudmmousy','victor-wembanyama-1',4075,-2]
+];
+const demoCards = samples.map((row, rank) => {
+  const [productId, playerId, number, parallel, rookie, photo, slug, price, trend, subset, cardTeam] = row;
+  const [product, releaseDate, productSlug] = sets[productId];
+  const [player, playerZh, teamCode] = players[playerId];
+  const team = cardTeam || teamCode;
+  return {
+    id:'demo-' + (rank + 1), productId, product, releaseDate, playerId, player, playerZh,
+    team, teamName:teams[team], name:player + (parallel==='Base' ? '' : ' ['+parallel+']'),
+    number, parallel, rookie, image:photo ? 'https://storage.googleapis.com/images.pricecharting.com/'+photo+'/1600.jpg' : null,
+    sourceUrl:'https://www.sportscardspro.com/game/basketball-cards-'+(subset || productSlug)+'/'+slug,
+    price, trend, rank
+  };
+});
+
+const timeZone = 'Asia/Singapore';
+const days = new Intl.DateTimeFormat('en-CA', {timeZone,year:'numeric',month:'2-digit',day:'2-digit'});
+const today = () => days.format(new Date());
+const pageSize = 16;
+const grades = new Set(['raw','grade9','psa10']);
+const columns = 'c.id,c.product_id AS productId,c.product,c.release_date AS releaseDate,c.team,c.team_name AS teamName,c.player_id AS playerId,c.player,c.player_zh AS playerZh,c.name,c.number,c.parallel,c.rookie,c.image,c.source_url AS sourceUrl';
+const orderBy = {
+  featured:'releaseDate DESC, player COLLATE NOCASE, id', price:'price DESC NULLS LAST, id',
+  avg:'avg DESC NULLS LAST, id', change:'change DESC NULLS LAST, id', new:'releaseDate DESC, id',
+  name:'player COLLATE NOCASE, id'
+};
+const commonHeaders = {
+  'X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'no-referrer',
+  'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src https: data: 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+};
+const json = (data,status=200) => Response.json(data,{status,headers:{...commonHeaders,'Cache-Control':'private, no-store'}});
+const rows = async (db,sql,parameters=[]) => (await db.prepare(sql).bind(...parameters).all()).results;
+const dayAdd = (date,delta) => new Date(Date.parse(date+'T12:00:00Z') + delta*86400000).toISOString().slice(0,10);
+const cutoff = date => {
+  const [year, month, day] = date.split('-').map(Number);
+  const last = new Date(Date.UTC(year-3,month,0)).getUTCDate();
+  return new Date(Date.UTC(year-3,month-1,Math.min(day,last))).toISOString().slice(0,10);
+};
+const validDate = date => typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date)) && dayAdd(date,0)===date;
+const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+
+function demoQuote(card, grade, date) {
+  const base = Math.round(card.price * ({raw:1, grade9:1.68, psa10:4.82})[grade]);
+  const points = [0.88,0.925,0.915,0.979,0.945,0.99,1/(1+card.trend/100),1];
+  return points.map((factor,index) => ({
+    day:dayAdd(date,index-7),
+    price:Math.round(base * (factor + (index < 6 ? (card.rank % 4 - 2) * (index % 2 ? .017 : -.020) : 0)))
+  }));
+}
+function stats(history,date) {
+  const byDay = new Map(history.map(item=>[item.day,item.price]));
+  const price = byDay.get(date) ?? null;
+  const prev = byDay.get(dayAdd(date,-1));
+  const window = history.filter(item=>item.day >= dayAdd(date,-6) && item.day <= date && item.price!==null);
+  return {
+    price, avg:window.length ? window.reduce((sum,item)=>sum+item.price,0)/window.length : null,
+    days:window.length, change:price !== null && prev > 0 ? (price/prev-1)*100 : null
+  };
+}
+function facets(cards,options) {
+  const inProduct = cards.filter(c=>!options.product || c.productId===options.product);
+  const inTeam = inProduct.filter(c=>!options.team || c.team===options.team);
+  const pairs = (items,key,label) => Array.from(new Map(items.map(c=>[c[key],c[label]]))).sort((a,b)=>a[1].localeCompare(b[1]));
+  return {
+    products:pairs(cards,'productId','product'), teams:pairs(inProduct,'team','teamName'),
+    players:Array.from(new Map(inTeam.map(c=>[c.playerId,c.player+(c.playerZh ? ' · '+c.playerZh : '')]))).sort((a,b)=>a[1].localeCompare(b[1]))
+  };
+}
+function browseDemo(options,date) {
+  const found = demoCards.filter(card=>
+    (!options.product || options.product===card.productId) &&
+    (!options.team || options.team===card.team) &&
+    (!options.player || options.player===card.playerId) &&
+    (!options.q || normalize([card.name,card.playerZh,card.product,card.team,card.teamName,'#'+card.number].join(' ')).includes(normalize(options.q)))
+  ).map(card=>{
+    const history = demoQuote(card,options.grade,date);
+    return {...card,...stats(history,date),trend:history.slice(1).map(item=>item.price)};
+  });
+  const {sort, page} = options;
+  if (['price','avg','change'].includes(sort)) found.sort((a,b)=>(b[sort] ?? -Infinity)-(a[sort] ?? -Infinity));
+  if (sort==='new') found.sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate));
+  if (sort==='name') found.sort((a,b)=>a.player.localeCompare(b.player));
+  return {
+    mode:'demo', asOf:null, count:found.length, page, pageSize,
+    summary:{products:new Set(demoCards.map(c=>c.productId)).size,teams:new Set(demoCards.map(c=>c.team)).size,cards:demoCards.length},
+    facets:facets(demoCards,options), cards:found.slice((page-1)*pageSize,page*pageSize)
+  };
+}
+async function browseLive(db,options,date,latest) {
+  const base = " FROM cards c JOIN quotes latest ON latest.card_id=c.id AND latest.run_id=? WHERE c.release_date BETWEEN ? AND ?";
+  const scope = [latest.run_id,cutoff(date),date];
+  const selectProduct = options.product ? ' AND c.product_id=?' : '';
+  const selectTeam = options.team ? ' AND c.team=?' : '';
+  const productScope = options.product ? [...scope,options.product] : scope;
+  const teamScope = options.team ? [...productScope,options.team] : productScope;
+  const selectPlayer = options.player ? ' AND c.player_id=?' : '';
+  const playerScope = options.player ? [...teamScope,options.player] : teamScope;
+  const search = (options.q ?? '').toLowerCase().replace(/[\\%_]/g,'\\$&');
+  const searchSql = search ? " AND LOWER(c.name||' '||c.player_zh||' '||c.product||' '||c.team||' '||c.team_name||' #'||c.number) LIKE ? ESCAPE '\\'" : '';
+  const queryScope = search ? [...playerScope,'%'+search+'%'] : playerScope;
+  const where = base+selectProduct+selectTeam+selectPlayer+searchSql;
+  const {grade,page,sort} = options;
+  const filtered = 'SELECT '+columns+where;
+  const statement = `
+    WITH filtered AS (${filtered}), prices AS (
+      SELECT f.id, MAX(CASE WHEN s.day=? THEN q.${grade} END) AS price,
+        MAX(CASE WHEN s.day=? THEN q.${grade} END) AS prev,
+        AVG(CASE WHEN s.day>=? THEN q.${grade} END) AS avg,
+        COUNT(CASE WHEN s.day>=? THEN q.${grade} END) AS days
+      FROM filtered f LEFT JOIN quotes q ON q.card_id=f.id AND q.run_id IN (SELECT run_id FROM snapshots WHERE day BETWEEN ? AND ?)
+      LEFT JOIN snapshots s ON s.run_id=q.run_id GROUP BY f.id
+    )
+    SELECT f.*, p.price, p.avg, p.days,
+      CASE WHEN p.prev>0 AND p.price IS NOT NULL THEN (1.0*p.price/p.prev-1)*100 END AS change
+    FROM filtered f JOIN prices p ON p.id=f.id
+    ORDER BY ${orderBy[sort]} LIMIT ? OFFSET ?
+  `;
+  const [summary,products,teamOptions,players,count,result] = await Promise.all([
+    db.prepare('SELECT COUNT(*) AS cards, COUNT(DISTINCT product_id) AS products, COUNT(DISTINCT team) AS teams'+base).bind(...scope).first(),
+    rows(db,'SELECT DISTINCT c.product_id AS id,c.product AS label'+base+' ORDER BY label DESC',scope),
+    rows(db,'SELECT DISTINCT c.team AS id,c.team_name AS label'+base+selectProduct+' ORDER BY id',productScope),
+    rows(db,"SELECT DISTINCT c.player_id AS id, c.player || CASE WHEN c.player_zh='' THEN '' ELSE ' · '||c.player_zh END AS label"+base+selectProduct+selectTeam+' ORDER BY label',teamScope),
+    db.prepare('SELECT COUNT(*) AS n'+where).bind(...queryScope).first(),
+    rows(db,statement,[...queryScope,date,dayAdd(date,-1),dayAdd(date,-6),dayAdd(date,-6),dayAdd(date,-7),date,pageSize,(page-1)*pageSize])
+  ]);
+  const pair = options => options.map(item=>[item.id,item.label]);
+  return {mode:'live',asOf:latest.day,count:count.n,page,pageSize,summary,
+    facets:{products:pair(products),teams:pair(teamOptions),players:pair(players)},cards:result};
+}
+function optionsFor(url) {
+  const q = url.searchParams;
+  const sort = q.get('sort');
+  return {
+    product:q.get('product')?.slice(0,100), team:q.get('team')?.slice(0,10), player:q.get('player')?.slice(0,100),
+    q:q.get('q')?.trim().slice(0,100), sort:Object.hasOwn(orderBy,sort) ? sort : 'featured',
+    grade:grades.has(q.get('grade')) ? q.get('grade') : 'raw',
+    page:Math.max(1,Math.min(100000,Number.parseInt(q.get('page'),10)||1))
+  };
+}
+const latestSnapshot = (db,date) => db?.prepare('SELECT * FROM snapshots WHERE day<=? ORDER BY day DESC LIMIT 1').bind(date).first();
+async function detail(db,id,grade,date,latest) {
+  if (!latest) {
+    const card=demoCards.find(item=>item.id===id);
+    if (!card) return json({error:'未找到卡牌'},404);
+    const history=demoQuote(card,grade,date);
+    return json({card:{...card,...stats(history,date)},history,mode:'demo'});
+  }
+  const card=await db.prepare('SELECT '+columns+' FROM cards c JOIN quotes q ON q.card_id=c.id AND q.run_id=? WHERE c.id=? AND c.release_date BETWEEN ? AND ?')
+    .bind(latest.run_id,id,cutoff(date),date).first();
+  if (!card) return json({error:'未找到卡牌'},404);
+  const history=await rows(db,'SELECT s.day,q.'+grade+' AS price FROM quotes q JOIN snapshots s ON s.run_id=q.run_id WHERE q.card_id=? AND s.day BETWEEN ? AND ? ORDER BY s.day',
+    [id,dayAdd(date,-7),date]);
+  return json({card:{...card,...stats(history,date)},history,mode:'live'});
+}
+
+function sourceUrl(raw, origin) {
+  try {
+    const url = new URL(raw,origin);
+    if (url.protocol==='https:' && !url.username && !url.password) return url;
+  } catch {}
+  throw new Error('Feed URL must use HTTPS');
+}
+function cardRow(row, date) {
+  const required=['id','productId','product','releaseDate','playerId','player','name','number','team','sourceUrl'];
+  if (!row || required.some(key=>typeof row[key]!=='string' || !row[key].trim() || row[key].length>250)) throw new Error('Feed card metadata is incomplete');
+  if (!validDate(row.releaseDate) || !/Topps/i.test(row.product) || !teams[row.team]) throw new Error('Feed card scope is invalid');
+  const link=sourceUrl(row.sourceUrl);
+  if (!['sportscardspro.com','www.sportscardspro.com'].includes(link.hostname) || !link.pathname.startsWith('/game/basketball-cards-')) throw new Error('Card source is invalid');
+  if (row.releaseDate<cutoff(date) || row.releaseDate>date) return null;
+  const price = key => {
+    const value = row.prices?.[key];
+    if (value==null) return null;
+    if (!Number.isSafeInteger(value) || value<0) throw new Error('Prices must use nonnegative USD cents');
+    return value;
+  };
+  const teamName=teams[row.team];
+  return {...row,teamName,playerZh:String(row.playerZh || '').slice(0,120),parallel:String(row.parallel || '').slice(0,120),
+    rookie:row.rookie===true ? 1:0,image:row.image ? sourceUrl(row.image).href : null, sourceUrl:link.href,
+    raw:price('raw'),grade9:price('grade9'),psa10:price('psa10')};
+}
+
+async function saveCards(db,runId,items) {
+  // Keep each bound JSON string below D1's 2 MB limit even with long UTF-8 card metadata.
+  for (let i=0;i<items.length;i+=240) {
+    const cards=items.slice(i,i+240);
+    const data=JSON.stringify(cards.map(c=>[
+      c.id,c.productId,c.product,c.releaseDate,c.team,c.teamName,c.playerId,c.player,c.playerZh,c.name,c.number,c.parallel,c.rookie,c.image,c.sourceUrl
+    ]));
+    const prices=JSON.stringify(cards.map(c=>[c.id,c.raw,c.grade9,c.psa10]));
+    const metadata=Array.from({length:15},(_,i)=>"json_extract(value,'$["+i+"]')").join(',');
+    await db.batch([
+      db.prepare(`INSERT OR IGNORE INTO cards SELECT ${metadata} FROM json_each(?)`).bind(data),
+      db.prepare(`INSERT INTO quotes SELECT ?,json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]'),json_extract(value,'$[3]')
+        FROM json_each(?)`).bind(runId,prices)
+    ]);
+  }
+}
+async function fetchFeed(url,token) {
+  const response=await fetch(url,{headers:token ? {Authorization:'Bearer '+token,Accept:'application/json'}:{Accept:'application/json'},
+    redirect:'error',signal:AbortSignal.timeout(25000)});
+  if (!response.ok) throw new Error('Feed returned HTTP '+response.status);
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+  let bytes=0;
+  let text='';
+  while (true) {
+    const {done,value}=await reader.read();
+    if (done) break;
+    bytes+=value.byteLength;
+    if (bytes > 4_000_000) {
+      await reader.cancel();
+      throw new Error('Feed part exceeds 4 MB; split it into smaller shards');
+    }
+    text+=decoder.decode(value,{stream:true});
+  }
+  return JSON.parse(text+decoder.decode());
+}
+
+async function ingest(env,date) {
+  if (!env.DB) return {ok:false, reason:'db_unavailable'};
+  if (!env.SCP_FEED_URL) return {ok:false, reason:'feed_not_configured'};
+  const db=env.DB;
+  const existing=await db.prepare('SELECT * FROM snapshots WHERE day=?').bind(date).first();
+  if (existing) return {ok:true,date,cards:existing.card_count,state:'already_current'};
+  const endpoint=sourceUrl(env.SCP_FEED_URL);
+  const manifest=await fetchFeed(endpoint,env.SCP_FEED_TOKEN);
+  if (manifest.date!==date || manifest.currency!=='USD' || manifest.complete!==true ||
+      !Number.isSafeInteger(manifest.cardCount) || manifest.cardCount<1) throw new Error('Feed must attest a complete same-day USD snapshot and card count');
+  const parts=manifest.parts || [];
+  if (!Array.isArray(parts) || parts.length>200 || (parts.length && Array.isArray(manifest.cards))) throw new Error('Invalid feed shard list');
+  const runId=crypto.randomUUID();
+  let count=0;
+  let seen=0;
+  try {
+    async function savePart(cards) {
+      if (!Array.isArray(cards) || cards.length<1) throw new Error('Feed part is empty');
+      seen += cards.length;
+      const clean=cards.map(row=>cardRow(row,date)).filter(Boolean);
+      await saveCards(db,runId,clean);
+      count+=clean.length;
+    }
+    if (!parts.length) await savePart(manifest.cards);
+    for (const item of parts) {
+      const part=sourceUrl(item,endpoint);
+      if (part.origin!==endpoint.origin) throw new Error('Feed shards must share the feed origin');
+      const value=await fetchFeed(part,env.SCP_FEED_TOKEN);
+      if (value.date!==date) throw new Error('Feed shard date differs from manifest');
+      await savePart(value.cards);
+    }
+    if (seen!==manifest.cardCount || !count) throw new Error('Feed count did not match the manifest or scope was empty');
+    const commit=await db.prepare('INSERT OR IGNORE INTO snapshots(day,run_id,captured_at,card_count) VALUES (?,?,?,?)')
+      .bind(date,runId,new Date().toISOString(),count).run();
+    if (commit.meta.changes===0) {
+      await db.prepare('DELETE FROM quotes WHERE run_id=?').bind(runId).run();
+      const winner=await db.prepare('SELECT card_count FROM snapshots WHERE day=?').bind(date).first();
+      return {ok:true,date,cards:winner.card_count,state:'already_current'};
+    }
+    return {ok:true,date,cards:count,state:'saved'};
+  } catch (error) {
+    await db.prepare('DELETE FROM quotes WHERE run_id=? AND NOT EXISTS (SELECT 1 FROM snapshots WHERE run_id=?)').bind(runId,runId).run();
+    throw error;
+  }
+}
+const toolList=[
+  {name:'snapshot_status',description:'Check SportsCardsPro bulk feed configuration and last successful daily price snapshot.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
+  {name:'collect_daily_prices',description:'Collect an authorized complete SportsCardsPro snapshot for today in Singapore, or return its existing saved result.',inputSchema:{type:'object',properties:{},additionalProperties:false}}
+];
+async function mcp(request,env,date) {
+  const call=await request.json();
+  const send=result=>json({jsonrpc:'2.0',id:call.id??null,result});
+  if (call.method==='server/discover') return send({supportedVersions:['2026-07-28'],capabilities:{tools:{}}});
+  if (call.method==='tools/list') return send({tools:toolList});
+  if (call.method==='tools/call' && toolList.some(tool=>tool.name===call.params?.name)) {
+    const collect=call.params.name==='collect_daily_prices';
+    let data;
+    try {
+      const meta=await latestSnapshot(env.DB,date);
+      data=collect ? await ingest(env,date) : {ok:true,storage:!!env.DB,sourceConfigured:!!env.SCP_FEED_URL,latest:meta?.day??null,cards:meta?.card_count??0};
+    } catch (err) {
+      console.warn('Daily feed request failed',err.name);
+      data={ok:false,reason:'snapshot_failed'};
+    }
+    return send({isError:!data.ok,content:[{type:'text',text:JSON.stringify(data)}]});
+  }
+  return json({jsonrpc:'2.0',id:call.id??null,error:{code:-32601,message:'Method not found'}});
+}
+const fileTypes={'/':'text/html; charset=utf-8','/styles.css':'text/css; charset=utf-8','/app.js':'text/javascript; charset=utf-8'};
+const localWorker = {
+  async fetch(request,env) {
+    const url=new URL(request.url);
+    if (request.method==='GET' && Object.hasOwn(fileTypes,url.pathname)) {
+      return new Response(assets[url.pathname==='/'?'index.html':url.pathname.slice(1)],
+        {headers:{...commonHeaders,'Content-Type':fileTypes[url.pathname],'Cache-Control':'private, no-cache'}});
+    }
+    const date=today();
+    try {
+      if (url.pathname==='/mcp' && request.method==='POST') return await mcp(request,env,date);
+      if (request.method!=='GET') return json({error:'Method not allowed'},405);
+      if (url.pathname==='/api/cards' || url.pathname.startsWith('/api/cards/')) {
+        const latest=await latestSnapshot(env.DB,date);
+        const options=optionsFor(url);
+        if (url.pathname!=='/api/cards') return await detail(env.DB,decodeURIComponent(url.pathname.slice(11)),options.grade,date,latest);
+        const data=latest ? await browseLive(env.DB,options,date,latest) : browseDemo(options,date);
+        return json({...data,today:date,sourceConfigured:!!env.SCP_FEED_URL});
+      }
+      return json({error:'页面不存在'},404);
+    } catch (err) {
+      console.warn('Site request failed:',err.message);
+      return json({error:'暂时无法读取行情'},503);
+    }
+  }
+};
+
+const fetchDemo = (path, options) => localWorker.fetch(new Request(new URL(path,'https://courtside.local'), options), {});
+const $ = selector => document.querySelector(selector);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const state = {mode:'product',view:'grid',product:'',team:'',player:'',grade:'raw',sort:'featured',q:'',page:1};
+const results = $('#results');
+const dialog = $('#dialog');
+let current;
+let listingCall;
+let detailCall;
+const currency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const countFmt = new Intl.NumberFormat('zh-CN');
+const money = value => value==null ? '—' : currency.format(value/100);
+const safe = value => String(value ?? '').replace(/[&<>"']/g,letter=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[letter]);
+const icons = {
+  layers:'<path d="m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+  team:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/>',
+  card:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 17h3m-3-3 2-3 2 2 2-1"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+  reset:'<path d="M3 12a9 9 0 1 1 2.8 6.5M3 5v7h7"/>',
+  grid:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'
+};
+for(const node of all('[data-icon]')) node.innerHTML='<svg aria-hidden="true" class="icon" viewBox="0 0 24 24">'+icons[node.dataset.icon]+'</svg>';
+const picture = (card,klass='') => card.image
+  ? '<img class="'+klass+'" src="'+safe(card.image)+'" alt="'+safe(card.name+' #'+card.number)+'" loading="lazy" decoding="async">'
+  : '<span class="no-image '+klass+'" aria-label="暂无卡图">暂无卡图</span>';
+function replaceBrokenImage(event){
+  const element=event.target;
+  if (element.tagName!=='IMG' || element.classList.contains('hero-card')) return;
+  const replacement=document.createElement('span');
+  replacement.className='no-image '+element.className;
+  replacement.textContent='暂无卡图';
+  element.replaceWith(replacement);
+}
+document.addEventListener('error',replaceBrokenImage,true);
+const moveClass=value=>value>0?'up':value<0?'down':'';
+const movement=value=>'<span class="movement '+moveClass(value)+'" aria-label="日涨跌幅 '+(value==null?'暂无':value.toFixed(2)+'%')+'">'+
+  (value==null?'—':(value>0?'+':'')+value.toFixed(2)+'%')+'</span>';
+function graph(prices,big=false,value=null){
+  const actual=prices.filter(n=>n!=null);
+  if (actual.length<2) return '';
+  const min=Math.min(...actual), max=Math.max(...actual);
+  const width=big?360:64,height=big?130:20,margin=big?13:2;
+  let penUp=true;
+  const path=prices.map((n,i)=>{
+    if(n==null){penUp=true;return '';}
+    const x=margin+i*(width-margin*2)/(prices.length-1);
+    const y=max===min?height/2:height-margin-(n-min)*(height-margin*2)/(max-min);
+    const point=(penUp?'M':'L')+x.toFixed(2)+' '+y.toFixed(2);
+    penUp=false;
+    return point;
+  }).join(' ');
+  const grid=big?[.23,.5,.77].map(position=>'<path d="M12 '+height*position+' H348" stroke="#d9e6d9"/>').join(''):'';
+  return '<svg class="'+(big?'history-chart':'spark '+moveClass(value))+'" viewBox="0 0 '+width+' '+height+'" aria-hidden="true">'+grid+
+    '<path d="'+path+'" fill="none" stroke="'+(big?'#387554':'currentColor')+'" stroke-width="'+(big?2.5:1.6)+'" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+const button = (card,contents,cls='text-button') => '<button type="button" class="'+cls+'" data-card="'+safe(card.id)+'">'+contents+'</button>';
+const teamLine = c => safe(c.teamName+' · '+c.team+(c.playerZh?' · '+c.playerZh:''));
+const context = c => safe(c.product+' · #'+c.number);
+const itemTitle = c => safe(c.name+(c.parallel && c.parallel!=='Base' && !c.name.includes(c.parallel) ? ' · '+c.parallel : ''));
+function cardTile(c) {
+  return '<article class="tile">'+button(c,(c.rookie?'<span class="tag">新秀卡</span>':'')+picture(c),'art-button')+
+    '<div class="tile-body"><span class="card-context">'+context(c)+'</span><h3>'+button(c,itemTitle(c))+'</h3>'+
+    '<span class="card-team">'+teamLine(c)+'</span>'+
+    '<div class="quote"><div><span>当日价格</span><strong>'+money(c.price)+'</strong></div><div><span>7 日均价</span><strong>'+money(c.avg)+'</strong></div></div>'+
+    '<div class="tile-end"><span title="较前一日涨跌幅">'+movement(c.change)+'</span>'+graph(c.trend||[],false,c.change)+'</div></div></article>';
+}
+function table(items) {
+  return '<table><thead><tr><th scope="col">卡牌</th><th scope="col">球队</th><th scope="col">当日价格</th><th scope="col">7 日均价</th><th scope="col">日涨跌幅</th></tr></thead><tbody>'+
+    items.map(c=>'<tr><td><div class="table-card">'+picture(c,'thumb')+'<div>'+button(c,itemTitle(c))+'<span class="card-context">'+context(c)+'</span></div></div></td><td>'+teamLine(c)+'</td>'+
+    '<td class="num">'+money(c.price)+'</td><td class="num">'+money(c.avg)+'</td><td>'+movement(c.change)+'</td></tr>').join('')+'</tbody></table>';
+}
+function showResults(data){
+  results.classList.toggle('table',state.view==='table'&&data.cards.length>0);
+  results.innerHTML=data.cards.length===0
+    ? '<div class="empty"><strong>没有符合条件的卡牌</strong>试试清空筛选，或搜索其他球员和卡号。</div>'
+    : state.view==='table'?table(data.cards):data.cards.map(cardTile).join('');
+  $('#result-count').textContent=countFmt.format(data.count)+' 张卡牌';
+  const status=$('#status');
+  status.classList.toggle('preview',data.mode==='demo');
+  const statusLabel=data.mode==='demo'
+    ? (data.sourceConfigured?'等待首份快照':'示例行情 · 等待接入')
+    : (data.asOf===data.today ? '行情已更新 · '+data.asOf : '最近采集 · '+data.asOf);
+  status.innerHTML='<i></i> '+safe(statusLabel);
+  $('#result-mode').textContent=data.mode==='demo'?'演示报价':data.asOf===data.today?'':'今日待更新';
+  $('#set-count').textContent=countFmt.format(data.summary.products);
+  $('#team-count').textContent=countFmt.format(data.summary.teams);
+  $('#card-count').textContent=countFmt.format(data.summary.cards);
+  const total=Math.max(1,Math.ceil(data.count/data.pageSize));
+  $('#pagination').hidden=total<2;
+  $('#previous').disabled=data.page<=1;
+  $('#next').disabled=data.page>=total;
+  $('#page-label').textContent=data.page+' / '+total;
+}
+function selectOptions(name,items,label){
+  const select=$('#'+name);
+  select.replaceChildren(new Option(label,''),...items.map(([value,text])=>new Option(name==='team'?text+' · '+value:text,value)));
+  if (state[name] && !items.some(item=>item[0]===state[name])) state[name]='';
+  select.value=state[name];
+}
+async function refresh(){
+  listingCall?.abort();
+  const request=new AbortController();
+  listingCall=request;
+  results.setAttribute('aria-busy','true');
+  const params=new URLSearchParams();
+  for (const name of ['product','team','player','grade','sort','q','page']) if(state[name]) params.set(name,state[name]);
+  try{
+    const res=await fetchDemo('/api/cards?'+params,{signal:request.signal});
+    if(!res.ok) throw new Error('Price list request failed');
+    const data=await res.json();
+    if (request.signal.aborted) return;
+    current=data;
+    selectOptions('product',data.facets.products,'全部系列');
+    selectOptions('team',data.facets.teams,'全部球队');
+    selectOptions('player',data.facets.players,'全部球员');
+    showResults(data);
+  }catch(error){
+    if(request.signal.aborted)return;
+    current=null;
+    results.classList.remove('table');
+    results.innerHTML='<div class="empty"><strong>行情暂时无法读取</strong><button class="text-button" data-retry="true" type="button">重新加载</button></div>';
+    $('#result-count').textContent='加载失败';
+  }finally{
+    if(!request.signal.aborted) results.setAttribute('aria-busy','false');
+  }
+}
+function changeFilter(key,value){
+  const clearByField={product:['team','player'],team:['player'],player:[],grade:[],sort:[],q:[]};
+  state[key]=value;
+  for (const name of clearByField[key]) {
+    state[name]='';
+    $('#'+name).value='';
+  }
+  state.page=1;
+  refresh();
+}
+for (const key of ['product','team','player','grade','sort']) $('#'+key).addEventListener('change',event=>changeFilter(key,event.target.value));
+let searchTimer;
+$('#search').addEventListener('input',event=>{
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>changeFilter('q',event.target.value.trim()),200);
+});
+$('#search-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  clearTimeout(searchTimer);
+  changeFilter('q',$('#search').value.trim());
+});
+for (const node of all('[data-mode]')) node.addEventListener('click',()=>{
+  if (state.mode===node.dataset.mode) return;
+  state.mode=node.dataset.mode;
+  state.product='';
+  $('#product').value='';
+  $('#product-field').hidden=state.mode==='team';
+  for (const option of all('[data-mode]')) option.setAttribute('aria-pressed',String(option===node));
+  state.page=1;
+  refresh();
+});
+for (const node of all('[data-view]')) node.addEventListener('click',()=>{
+  state.view=node.dataset.view;
+  for (const option of all('[data-view]')) option.setAttribute('aria-pressed',String(option===node));
+  if(current) showResults(current);
+});
+$('#reset').addEventListener('click',()=>{
+  clearTimeout(searchTimer);
+  Object.assign(state,{product:'',team:'',player:'',grade:'raw',sort:'featured',q:'',page:1});
+  for(const key of ['product','team','player','grade','sort']) $('#'+key).value=state[key];
+  $('#search').value='';
+  refresh();
+});
+for (const [id,delta] of [['previous',-1],['next',1]]) $('#'+id).addEventListener('click',()=>{
+  state.page+=delta;
+  refresh();
+  $('#market').scrollIntoView({block:'start'});
+});
+function showDialog(html){
+  $('#dialog-content').innerHTML=html;
+  if(!dialog.open)dialog.showModal();
+}
+$('#about').addEventListener('click',()=>showDialog(
+  '<div class="dialog-heading"><span class="eyebrow">DATA &amp; METHODOLOGY</span><h2 id="dialog-title">数据来源与计算口径</h2></div>'+
+  '<div class="dialog-copy"><p>产品范围按实际发行日期滚动三年，以卡面或 Topps 官方清单标注的球队归类。</p>'+
+  '<p>价格以美元展示，可切换裸卡、Grade 9 或 PSA 10。当日价格为当天的 SportsCardsPro 估值快照。7 日均价按含今天在内的 7 个自然日计算，仅使用已采集的价格。日涨跌幅是当日价格相对前一日价格的变化，缺任一天价格时显示「—」。</p>'+
+  '<p>采集目标为新加坡时间每天 10:00。'+(current?.mode==='live'?'最近成功快照日期为 '+safe(current.asOf)+'。':'当前示例目录仅收录部分卡牌，演示报价为模拟数据。')+'</p>'+
+  '<p><a href="https://www.sportscardspro.com/api-documentation" target="_blank" rel="noopener noreferrer">SportsCardsPro 数据文档</a></p></div>'));
+const gradeLabel={raw:'裸卡 · Ungraded',grade9:'Grade 9',psa10:'PSA 10'};
+async function openCard(id){
+  detailCall?.abort();
+  const call=new AbortController();
+  detailCall=call;
+  const grade=state.grade;
+  showDialog('<div class="dialog-heading"><h2 id="dialog-title">正在读取卡牌</h2></div>');
+  try {
+    const res=await fetchDemo('/api/cards/'+encodeURIComponent(id)+'?grade='+grade,{signal:call.signal});
+    if(!res.ok)throw new Error('Detail request failed');
+    const data=await res.json();
+    if(call.signal.aborted)return;
+    const {card:c,history:source,mode}=data;
+    const now=current.today;
+    const daily=new Map(source.map(item=>[item.day,item.price]));
+    const history=Array.from({length:8},(_,i)=>{
+      const day=new Date(Date.parse(now+'T12:00:00Z')-(7-i)*86400000).toISOString().slice(0,10);
+      return {day,price:daily.get(day)??null};
+    });
+    showDialog('<div class="dialog-heading"><span class="eyebrow">'+safe(c.product+' · #'+c.number)+'</span><h2 id="dialog-title">'+itemTitle(c)+'</h2></div>'+
+      '<div class="detail-layout">'+picture(c,'detail-image')+'<div><span class="card-team">'+teamLine(c)+'</span><p class="detail-note">'+safe(gradeLabel[grade])+
+      (mode==='demo'?' · 模拟报价':' · SportsCardsPro')+'</p><div class="detail-prices"><div><span>当日价格</span><strong>'+money(c.price)+'</strong></div>'+
+      '<div><span>7 日均价</span><strong>'+money(c.avg)+'</strong></div><div><span>日涨跌幅</span>'+movement(c.change)+'</div></div>'+
+      '<a class="source" target="_blank" rel="noopener noreferrer" href="'+safe(c.sourceUrl)+'">查看 SportsCardsPro 原卡</a></div></div>'+
+      graph(history.map(i=>i.price),true)+
+      '<div class="history-days" aria-label="每日价格历史">'+history.map(i=>'<div>'+i.day.slice(5)+'<strong>'+money(i.price)+'</strong></div>').join('')+'</div>'+
+      '<p class="detail-note">最近 7 个自然日已有 '+c.days+' 天价格。报价单位为 USD。</p>');
+  }catch(error){
+    if(!call.signal.aborted)showDialog('<div class="dialog-heading"><h2 id="dialog-title">暂时无法读取卡牌</h2></div><p>可以关闭窗口后重试。</p>');
+  }
+}
+dialog.addEventListener('close',()=>detailCall?.abort());
+results.addEventListener('click',event=>{
+  const card=event.target.closest('[data-card]');
+  if(card)openCard(card.dataset.card);
+  if(event.target.closest('[data-retry]'))refresh();
+});
+refresh();
+
+</script>
+</body>
+</html>
