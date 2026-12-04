@@ -75,20 +75,29 @@ function subsetName(subset) {
 }
 
 function imageRegion(card, title) {
+  const officialPage = card.v || card.u;
   const missing = element('span', '暂无官方卡图', 'missing');
-  if (!card.i) {
+  if (!card.i && !card.v) {
     const region = element('div', null, 'card-art');
     region.append(missing);
     return region;
   }
-  const region = externalLink('', card.v || card.u || card.i, 'card-art');
+  const region = externalLink('', officialPage || card.i, 'card-art');
   region.setAttribute('aria-label', '查看官方卡图 · ' + title);
+  if (!card.i) {
+    missing.textContent = '在 Topps 查看卡图 ↗';
+    region.append(missing);
+    return region;
+  }
   const image = element('img');
   image.alt = title + ' 官方卡图';
   image.loading = 'lazy';
   image.decoding = 'async';
   image.referrerPolicy = 'no-referrer';
-  image.addEventListener('error', () => image.replaceWith(missing), { once: true });
+  image.addEventListener('error', () => {
+    if (officialPage) missing.textContent = '在 Topps 查看卡图 ↗';
+    image.replaceWith(missing);
+  }, { once: true });
   image.src = card.i;
   region.append(image);
   return region;
