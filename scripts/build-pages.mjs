@@ -1,4 +1,4 @@
-import {mkdir,writeFile,readdir} from 'node:fs/promises';
+import {cp,mkdir,writeFile,readdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {cutoff,dayAdd,today,validDate} from '../lib/prices.mjs';
@@ -111,7 +111,8 @@ export async function buildPages({output,enabled,collect,url,token,baseUrl,date=
   }
   await mkdir(output,{recursive:true});
   if((await readdir(output)).length)throw new Error('Use an empty output directory for the Pages build');
-  await exportPage(join(output,'index.html'),{live:!!dataset});
+  await exportPage(join(output,'index.html'),{live:!!dataset,catalog:true});
+  await cp(new URL('../catalog/',import.meta.url),join(output,'catalog'),{recursive:true});
   await writeFile(join(output,'.nojekyll'),'');
   if(!dataset)return {mode:'demo'};
   await mkdir(join(output,'data'));

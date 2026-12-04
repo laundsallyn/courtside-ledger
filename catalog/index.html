@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153c31">
+  <meta name="description" content="按系列、球队和球员查询 Topps 篮球官方清单、卡号和卡图。">
+  <title>Topps 官方卡册 · Courtside</title>
+  <link rel="stylesheet" href="catalog.css">
+  <script type="module" src="catalog.js"></script>
+</head>
+<body>
+  <header class="masthead"><div class="wrap topbar">
+    <a class="brand" href="../" aria-label="Courtside 首页"><span aria-hidden="true">◈</span><b>COURTSIDE</b></a>
+    <nav aria-label="网站导航"><a href="../">成交行情</a><a href="./" aria-current="page">Topps 卡册</a></nav>
+  </div></header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <p class="kicker">NBA · TOPPS BASKETBALL</p>
+      <h1 id="title">Topps 官方卡册</h1>
+      <p>按产品系列、球队和球员查看卡号、子系列与官方卡图。</p>
+      <p id="scope" class="scope">正在读取官方目录</p>
+      <dl class="metrics" aria-label="卡册统计">
+        <div><dt>产品系列</dt><dd id="product-total">—</dd></div>
+        <div><dt>NBA 球队</dt><dd id="team-total">—</dd></div>
+        <div><dt>卡牌条目</dt><dd id="card-total">—</dd></div>
+        <div><dt>官方卡图</dt><dd id="image-total">—</dd></div>
+      </dl>
+    </section>
+    <section class="catalog" aria-label="卡牌浏览">
+      <div class="filters">
+        <div class="filter-top">
+          <div class="modes" role="group" aria-label="浏览方式">
+            <button type="button" id="by-product" aria-pressed="true">按产品浏览</button>
+            <button type="button" id="by-team" aria-pressed="false">按球队浏览</button>
+          </div>
+          <label class="search"><span class="sr-only">搜索球员、卡号或子系列</span><input id="search" type="search" placeholder="搜索球员、卡号或子系列"></label>
+        </div>
+        <div class="filter-fields" id="fields">
+          <label id="product-field">产品系列<select id="product" disabled><option>全部产品</option></select></label>
+          <label>球队<select id="team" disabled><option>全部球队</option></select></label>
+          <label>球员<select id="player" disabled><option>全部球员</option></select></label>
+          <button type="button" id="reset" class="plain" disabled>清空筛选</button>
+        </div>
+        <div class="filter-footer">
+          <label class="toggle"><input type="checkbox" id="has-image" disabled> 仅显示有官方卡图</label>
+          <span id="sources" class="sources"></span>
+        </div>
+      </div>
+      <div class="results-head"><strong id="count" aria-live="polite">读取中</strong><span id="filter-summary"></span></div>
+      <div id="results" class="cards" aria-busy="true"></div>
+      <nav id="pagination" class="pagination" aria-label="卡牌分页" hidden>
+        <button type="button" id="previous">上一页</button>
+        <span id="page-status"></span>
+        <button type="button" id="next">下一页</button>
+      </nav>
+    </section>
+    <details class="coverage">
+      <summary>数据范围与球队归类</summary>
+      <p>目录来自 Topps 官网页列出的盒装产品清单、产品发布页和 Topps NOW 归档。按清单列出的卡号与子系列收录，合并同系列 Hobby 和 Retail 重复条目。只出现在赔率表里的平行版，以及部分限量促销、旧归档缺失的单卡，可能未单独列出。</p>
+      <p>球队以卡片清单为准。旧清单可能仅列城市。城市对应球队或以同赛季清单补充队名的卡片会带来源说明。球队无法确认时归入「球队待确认」。</p>
+      <p>卡图来自 Topps 的官方产品页及 Topps Ripped。找不到可与卡号核对的官方图片时显示「暂无官方卡图」。</p>
+    </details>
+  </main>
+  <footer class="wrap footer"><span>COURTSIDE</span><a href="https://www.topps.com/pages/checklists" target="_blank" rel="noopener noreferrer">Topps 官方清单 ↗</a><a href="https://www.topps.com/collections/topps-now-archive" target="_blank" rel="noopener noreferrer">Topps NOW 归档 ↗</a></footer>
+  <noscript>请启用 JavaScript 以浏览 Topps 卡册。</noscript>
+</body>
+</html>

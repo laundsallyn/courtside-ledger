@@ -8,7 +8,7 @@ const stripModule=source=>source.replace(/^import .*;\r?\n/gm,'')
   .replace(/^export \{.*\};\r?\n?/gm,'')
   .replace(/^export (?=(?:async )?function |const )/gm,'');
 
-export async function exportPage(output,{live=false}={}){
+export async function exportPage(output,{live=false,catalog=false}={}){
   const [html,css,client,demo,prices,feedCard,worker,market]=await Promise.all([
     read('web/index.html'),read('web/styles.css'),read('web/app.js'),read('lib/demo.mjs'),
     read('lib/prices.mjs'),read('lib/feed-card.mjs'),read('lib/worker.mjs'),read('lib/static-market.mjs')
@@ -19,6 +19,7 @@ export async function exportPage(output,{live=false}={}){
       "\nconst fetchMarket = (path, options) => localWorker.fetch(new Request(new URL(path,'https://courtside.local'), options), {});\n";
   const bundled=adapter+client.replaceAll('await fetch(', 'await fetchMarket(');
   const page=html.replace('<link rel="stylesheet" href="/styles.css">',()=>'<style>\n'+css+'\n</style>')
+    .replace('<!-- catalog-navigation -->',catalog?'<a href="./catalog/">Topps 卡册</a>':'')
     .replace('<script src="/app.js" type="module"></script>',live?'<meta name="courtside-live-data" content="1">':'')
     .replace('href="/" aria-label="Courtside 首页"','href="#" aria-label="Courtside 首页"')
     .replace('</body>',()=>'<script type="module">\n'+bundled.replace(/<\/script/gi,'<\\/script')+'\n</script>\n</body>');
