@@ -35,6 +35,8 @@ test('matches card version and PSA grades, excludes unknown offers, deduplicates
   const valid=listing('1',{title:title+' PSA10 GEM MT',bestOfferAccepted:true,acceptedOfferPriceStatus:'found',
     acceptedOfferPrice:'100.00',soldPrice:'160.00'});
   assert.deepEqual(matchCard(valid,card),{id:'1',day:date,grade:2,cents:10000});
+  assert.deepEqual(matchCard(listing('null-marker',{bestOfferAccepted:null}),card),
+    {id:'null-marker',day:date,grade:0,cents:12000});
   const misses=[
     {...valid,acceptedOfferPriceStatus:'pending'}, {...valid,listingType:'active'},
     listing('2',{title:title+' Gold PSA 10'}), listing('2',{title:title+' PSA 10?'}),

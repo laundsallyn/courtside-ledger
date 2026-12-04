@@ -36,7 +36,7 @@ function gradeFromTitle(title,condition){
 }
 export function matchCard(row,card){
   if(typeof row?.title!=='string'||row.listingType!=='sold'||row.soldCurrency!=='USD'||
-    typeof row.bestOfferAccepted!=='boolean'||!validDate(row.endedAt)||!row.itemId)return null;
+    ![true,false,null].includes(row.bestOfferAccepted)||!validDate(row.endedAt)||!row.itemId)return null;
   const title=normalize(row.title);
   const hint=series[card.productId];
   const player=new RegExp('\\b'+normalize(card.player)+'\\b');
@@ -55,8 +55,9 @@ export function matchCard(row,card){
   if(/\b(?:psa|bgs|cgc|sgc)\s*\d+(?:\.\d+)?\s*\?/i.test(row.title))return null;
   const grade=gradeFromTitle(title,row.condition);
   if(grade===null)return null;
-  if(row.bestOfferAccepted&&row.acceptedOfferPriceStatus!=='found')return null;
-  const amount=row.bestOfferAccepted?row.acceptedOfferPrice:row.soldPrice;
+  // The API may return null when no accepted-offer marker was observed.
+  if(row.bestOfferAccepted===true&&row.acceptedOfferPriceStatus!=='found')return null;
+  const amount=row.bestOfferAccepted===true?row.acceptedOfferPrice:row.soldPrice;
   const dollars=typeof amount==='string'&&/^[0-9]+(?:\.[0-9]{1,2})?$/.test(amount)?Number(amount):NaN;
   const cents=Math.round(dollars*100);
   if(!Number.isSafeInteger(cents)||cents<=0)return null;

@@ -15,6 +15,10 @@ on:
         description: Run one Nintendo Switch OLED CompSniper API test
         type: boolean
         default: false
+      refresh:
+        description: Recollect even if today's snapshot already exists
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,6 +63,7 @@ jobs:
         env:
           COURTSIDE_PAGES_URL: ${{ steps.pages.outputs.base_url }}
           COLLECT_DAILY: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.collect) }}
+          REFRESH_DAILY: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh }}
           COURTSIDE_PRICE_SOURCE: ${{ vars.COURTSIDE_PRICE_SOURCE }}
           COMPSNIPER_DAILY_CARDS: ${{ vars.COMPSNIPER_DAILY_CARDS }}
           COMPSNIPER_API_KEY: ${{ secrets.COMPSNIPER_API_KEY }}

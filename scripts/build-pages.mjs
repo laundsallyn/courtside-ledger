@@ -95,13 +95,13 @@ export async function previousRelease(url,read=fetch) {
   return {index,segments};
 }
 export async function buildPages({output,enabled,collect,url,token,baseUrl,date=today(),read=fetch,
-  source='sportscardspro',key,limit,search}){
+  source='sportscardspro',key,limit,search,refresh=false}){
   let dataset=null;
   if(enabled){
     if(collect&&source==='sportscardspro'&&!url)throw new Error('Set the SCP_FEED_URL repository secret before collecting prices');
     dataset=await previousRelease(baseUrl,read);
     const sameSource=(dataset?.index.source??'sportscardspro')===source;
-    if(collect&&(!sameSource||dataset?.index.asOf!==date)){
+    if(collect&&(refresh||!sameSource||dataset?.index.asOf!==date)){
       if(dataset?.index.asOf>date)throw new Error('Published snapshot is newer than the collection date');
       const data=source==='compsniper'?await collectCompSniper({date,key,limit,read,search}):await collectFeed({url,token,date,read});
       dataset=snapshot(data.cards,date,sameSource?dataset:null,source);
@@ -129,7 +129,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).
   const collect=env.COLLECT_DAILY==='true';
   const options={output:resolve(process.argv[2]||'_site'),enabled:source==='compsniper'||(source==='sportscardspro'&&scpEnabled),
     source,collect,url:env.SCP_FEED_URL,token:env.SCP_FEED_TOKEN,baseUrl:env.COURTSIDE_PAGES_URL,
-    key,limit:env.COMPSNIPER_DAILY_CARDS?Number(env.COMPSNIPER_DAILY_CARDS):3};
+    key,limit:env.COMPSNIPER_DAILY_CARDS?Number(env.COMPSNIPER_DAILY_CARDS):3,refresh:env.REFRESH_DAILY==='true'};
   try{
     if(!['compsniper','sportscardspro','demo'].includes(source))throw new Error('Unknown COURTSIDE_PRICE_SOURCE');
     const ready=source==='compsniper'?!!key:source==='sportscardspro'&&scpEnabled&&!!env.SCP_FEED_URL;
