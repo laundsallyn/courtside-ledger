@@ -1,4 +1,5 @@
-import {cp,mkdir,writeFile,readdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {mkdir,readFile,writeFile,readdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {cutoff,dayAdd,today,validDate} from '../lib/prices.mjs';
@@ -17,6 +18,22 @@ function group(cards,key){
     groups.get(label).push(card);
   }
   return groups;
+}
+
+async function publishCatalog(output){
+  const source=new URL('../catalog/',import.meta.url);
+  const files=['index.html','catalog.css','catalog.js','cards.json'];
+  const contents=await Promise.all(files.map(file=>readFile(new URL(file,source))));
+  const hash=createHash('sha256');
+  for(const content of contents)hash.update(content);
+  const version=hash.digest('hex').slice(0,12);
+  const html=contents[0].toString('utf8')
+    .replace('href="catalog.css"','href="catalog.css?v='+version+'"')
+    .replace('src="catalog.js"','src="catalog.js?v='+version+'"');
+  const directory=join(output,'catalog');
+  await mkdir(directory);
+  await Promise.all([writeFile(join(directory,files[0]),html),
+    ...files.slice(1).map((file,index)=>writeFile(join(directory,file),contents[index+1]))]);
 }
 export function snapshot(cards,date,previous,source='sportscardspro') {
   const dates=Array.from({length:8},(_,index)=>dayAdd(date,index-7));
@@ -112,7 +129,7 @@ export async function buildPages({output,enabled,collect,url,token,baseUrl,date=
   await mkdir(output,{recursive:true});
   if((await readdir(output)).length)throw new Error('Use an empty output directory for the Pages build');
   await exportPage(join(output,'index.html'),{live:!!dataset,catalog:true});
-  await cp(new URL('../catalog/',import.meta.url),join(output,'catalog'),{recursive:true});
+  await publishCatalog(output);
   await writeFile(join(output,'.nojekyll'),'');
   if(!dataset)return {mode:'demo'};
   await mkdir(join(output,'data'));

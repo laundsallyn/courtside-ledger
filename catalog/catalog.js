@@ -179,7 +179,9 @@ function changePage(delta) {
 }
 
 async function start() {
-  const response = await fetch('./cards.json');
+  const dataset = new URL('./cards.json', import.meta.url);
+  dataset.search = new URL(import.meta.url).search;
+  const response = await fetch(dataset);
   if (!response.ok) throw new Error('Could not load the Topps catalog');
   data = await response.json();
   productMap = new Map(data.products.map(series => [series.id, series]));
