@@ -3,6 +3,7 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {cutoff,dayAdd,today,validDate} from '../lib/prices.mjs';
 import {collectFeed} from './sports-cards-feed.mjs';
+import {collectCompSniper} from './compsniper-cards.mjs';
 import {exportPage} from './export-demo.mjs';
 
 const expectedPath=(date,team)=>'data/'+date+'-'+team+'.json';
@@ -17,11 +18,16 @@ function group(cards,key){
   }
   return groups;
 }
-export function snapshot(cards,date,previous) {
+export function snapshot(cards,date,previous,source='sportscardspro') {
   const dates=Array.from({length:8},(_,index)=>dayAdd(date,index-7));
   const previousDayIndex=new Map(previous?.index.dates.map((day,index)=>[day,index]));
   const previousCards=new Map(previous?.segments.flatMap(segment=>segment.cards.map(card=>[card.id,card])));
-  const ordered=cards.map(({prices,...card})=>{
+  const ordered=cards.map(({prices,salesByDay,...card})=>{
+    if(source==='compsniper'){
+      const buckets=dates.map(day=>salesByDay[day]??[[0,0],[0,0],[0,0]]);
+      return {...card,history:buckets.map(grades=>grades.map(([sum,n])=>n?sum/n:null)),
+        tradeCounts:buckets.map(grades=>grades.map(([,n])=>n))};
+    }
     const existing=previousCards.get(card.id);
     const history=dates.map(day=>day===date?prices:existing?.history[previousDayIndex.get(day)]??null);
     return {...card,history};
@@ -36,7 +42,7 @@ export function snapshot(cards,date,previous) {
     segments.push({date,team,cards:members});
   }
   const productCount=new Set(ordered.map(card=>card.productId)).size;
-  return {index:{schema:1,asOf:date,dates,groups,featured:ordered.slice(0,16),
+  return {index:{schema:1,source,asOf:date,dates,groups,featured:ordered.slice(0,16),
     summary:{products:productCount,teams:groups.length,cards:ordered.length}},segments};
 }
 export async function previousRelease(url,read=fetch) {
@@ -88,17 +94,19 @@ export async function previousRelease(url,read=fetch) {
   if(segments.reduce((sum,segment)=>sum+segment.cards.length,0)!==index.summary.cards)throw new Error('Published snapshot card count does not match');
   return {index,segments};
 }
-export async function buildPages({output,enabled,collect,url,token,baseUrl,date=today(),read=fetch}){
+export async function buildPages({output,enabled,collect,url,token,baseUrl,date=today(),read=fetch,
+  source='sportscardspro',key,limit,search}){
   let dataset=null;
   if(enabled){
-    if(collect&&!url)throw new Error('Set the SCP_FEED_URL repository secret before collecting prices');
+    if(collect&&source==='sportscardspro'&&!url)throw new Error('Set the SCP_FEED_URL repository secret before collecting prices');
     dataset=await previousRelease(baseUrl,read);
-    if(collect&&dataset?.index.asOf!==date){
+    const sameSource=(dataset?.index.source??'sportscardspro')===source;
+    if(collect&&(!sameSource||dataset?.index.asOf!==date)){
       if(dataset?.index.asOf>date)throw new Error('Published snapshot is newer than the collection date');
-      const data=await collectFeed({url,token,date,read});
-      dataset=snapshot(data.cards,date,dataset);
+      const data=source==='compsniper'?await collectCompSniper({date,key,limit,read,search}):await collectFeed({url,token,date,read});
+      dataset=snapshot(data.cards,date,sameSource?dataset:null,source);
       console.log('Snapshot '+date+': '+dataset.index.summary.cards+' cards, '+dataset.index.summary.products+
-        ' products, '+data.mediaCounts.missingImages+' missing images, '+data.mediaCounts.noPrices+' cards without a quote.');
+        ' products'+(data.tracked?' ('+data.tracked+' tracked)' :'')+'.');
     }
   }
   await mkdir(output,{recursive:true});
@@ -110,20 +118,35 @@ export async function buildPages({output,enabled,collect,url,token,baseUrl,date=
   const write=(path,value)=>writeFile(join(output,path),JSON.stringify(value));
   await write('data/index.json',dataset.index);
   for(const team of dataset.segments)await write(expectedPath(dataset.index.asOf,team.team),team);
-  return {mode:'live',date:dataset.index.asOf,...dataset.index.summary,from:cutoff(dataset.index.asOf)};
+  return {mode:'live',source:dataset.index.source??'sportscardspro',date:dataset.index.asOf,...dataset.index.summary,
+    from:cutoff(dataset.index.asOf)};
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
   const env=process.env;
-  const options={output:resolve(process.argv[2]||'_site'),enabled:env.SCP_REPUBLICATION_ALLOWED==='true',
-    collect:env.COLLECT_DAILY==='true',url:env.SCP_FEED_URL,token:env.SCP_FEED_TOKEN,baseUrl:env.COURTSIDE_PAGES_URL};
+  const source=env.COURTSIDE_PRICE_SOURCE||'compsniper';
+  const scpEnabled=env.SCP_REPUBLICATION_ALLOWED==='true';
+  const key=env.COMPSNIPER_API_KEY;
+  const collect=env.COLLECT_DAILY==='true';
+  const options={output:resolve(process.argv[2]||'_site'),enabled:source==='compsniper'||(source==='sportscardspro'&&scpEnabled),
+    source,collect,url:env.SCP_FEED_URL,token:env.SCP_FEED_TOKEN,baseUrl:env.COURTSIDE_PAGES_URL,
+    key,limit:env.COMPSNIPER_DAILY_CARDS?Number(env.COMPSNIPER_DAILY_CARDS):3};
   try{
-    if(options.collect&&!options.enabled)throw new Error('Set SCP_REPUBLICATION_ALLOWED=true only after receiving written permission to publish');
-    const result=await buildPages(options);
-    console.log(JSON.stringify(result));
-    if(env.GITHUB_STEP_SUMMARY){
-      const {appendFile}=await import('node:fs/promises');
-      const summary=result.mode==='live'?'SportsCardsPro snapshot '+result.date+' · '+result.products+' products · '+result.cards+' cards':'Demo prices · no licensed snapshot deployed';
-      await appendFile(env.GITHUB_STEP_SUMMARY,'### Courtside\n\n'+summary+'\n');
+    if(!['compsniper','sportscardspro','demo'].includes(source))throw new Error('Unknown COURTSIDE_PRICE_SOURCE');
+    const ready=source==='compsniper'?!!key:source==='sportscardspro'&&scpEnabled&&!!env.SCP_FEED_URL;
+    const {appendFile}=await import('node:fs/promises');
+    if(collect&&!ready&&env.GITHUB_EVENT_NAME==='schedule'){
+      console.log('Scheduled collection skipped: price source is not configured');
+      if(env.GITHUB_OUTPUT)await appendFile(env.GITHUB_OUTPUT,'skip=true\n');
+    }else{
+      if(collect&&!ready)throw new Error(source==='compsniper'?'Set COMPSNIPER_API_KEY in Actions Secrets before collecting':
+        'Enable the selected live price source before collecting');
+      const result=await buildPages(options);
+      console.log(JSON.stringify(result));
+      if(env.GITHUB_STEP_SUMMARY){
+        const summary=result.mode==='live'?result.source+' snapshot '+result.date+' · '+result.products+' products · '+result.cards+' cards':
+          'Demo prices · no sold data published';
+        await appendFile(env.GITHUB_STEP_SUMMARY,'### Courtside\n\n'+summary+'\n');
+      }
     }
   }catch(error){
     console.error(error.message);

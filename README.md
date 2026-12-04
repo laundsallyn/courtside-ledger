@@ -2,12 +2,24 @@
 
 [公开网站](https://laundsallyn.github.io/courtside-ledger/)使用 GitHub Pages。仓库中的 `docs/index.html` 是可直接打开的演示版。生产页面由 [Courtside Pages 工作流](https://github.com/laundsallyn/courtside-ledger/actions/workflows/courtside-pages.yml)生成和发布。
 
-## 启用真实行情
+## 启用 CompSniper 成交行情
+
+默认数据源为 CompSniper。先在 [CompSniper Dashboard → API keys](https://compsniper.com/dashboard) 创建密钥，再到 [GitHub Actions Secrets](https://github.com/laundsallyn/courtside-ledger/settings/secrets/actions) 新建 `COMPSNIPER_API_KEY`。密钥供 GitHub Actions 使用。
+
+在 [Courtside Pages](https://github.com/laundsallyn/courtside-ledger/actions/workflows/courtside-pages.yml) 点 **Run workflow**。选中 **Collect today's configured market data** 采集球星卡行情。也可以勾选 **Run one Nintendo Switch OLED CompSniper API test** 执行连通性测试，日志只输出中位价、币种和样本量。若本机已在环境变量中配置 `COMPSNIPER_API_KEY`，可运行 `node scripts/compsniper-smoke.mjs`。
+
+试点使用已核对的五个系列、十四张卡。默认每天查询目录前 3 张，每次每张请求一页，最多消耗 93 次/月（按 31 天计），手动测试和账户的其他查询另计。可在 [Actions Variables](https://github.com/laundsallyn/courtside-ledger/settings/variables/actions) 通过 `COMPSNIPER_DAILY_CARDS` 调整每日追踪数，范围为 1–14。十四张每日采集最多约 434 次/月。 [套餐额度](https://compsniper.com/pricing)
+
+成交取自 eBay 美国站。按赛季、卡号、版本和裸卡／PSA 9／PSA 10 分开计算。Best Offer 只保留已知的实际出价，金额不含运费。7 日成交均价以成交笔数加权，涨跌幅比较有成交的相邻自然日。成交日期使用 eBay 返回的日期，任务每天新加坡时间 10:00 触发。网站发布日级聚合值、成交笔数及 eBay 搜索链接。没有匹配成交或暂时超出试点范围的卡显示空值，上游错误时保留上一次发布。 [CompSniper 说明](https://compsniper.com/methodology) · [使用条款](https://api.compsniper.com/terms)
+
+## SportsCardsPro 备选数据源
+
+在 Actions Variables 中把 `COURTSIDE_PRICE_SOURCE` 设为 `sportscardspro`，可使用下方批量快照接入方式。设为 `demo` 并手动发布，可恢复演示页面。
 
 1. 到 [SportsCardsPro 联系页](https://www.sportscardspro.com/page/contact-us)找 **Commercial Data Licenses**。申请书面授权，说明公开站点的地址、最近三年 Topps NBA 系列、裸卡／Grade 9／PSA 10、卡图和每日快照展示，以及采集时区与更新频率。请对方提供获授权的批量数据交付方式，并确认每天新加坡时间 10:00 是否已有当天数据。
 2. 在仓库的 [Actions Secrets](https://github.com/laundsallyn/courtside-ledger/settings/secrets/actions)存入 `SCP_FEED_URL`。值是下文描述的授权快照清单 HTTPS 地址。如果该地址需要 Bearer 认证，再添加 `SCP_FEED_TOKEN`。经授权的数据提供方如采用其他认证或文件格式，需要按其实际交付方式适配。SportsCardsPro 普通订阅的 API token 使用 `t` 参数，无法直接替代此处的 Bearer token。
 3. 获得公开展示许可后，在 [Actions Variables](https://github.com/laundsallyn/courtside-ledger/settings/variables/actions)创建 `SCP_REPUBLICATION_ALLOWED`，值为 `true`。
-4. 在 [Courtside Pages](https://github.com/laundsallyn/courtside-ledger/actions/workflows/courtside-pages.yml)点击 **Run workflow**，选择 `main` 并保留 **Collect today's licensed SportsCardsPro snapshot before publishing** 勾选。成功的运行摘要会列出快照日期、系列数和卡牌数。之后工作流每天 02:00 UTC（新加坡 10:00）触发。
+4. 在 [Courtside Pages](https://github.com/laundsallyn/courtside-ledger/actions/workflows/courtside-pages.yml)点击 **Run workflow**，选择 `main` 并保留采集勾选。成功的运行摘要会列出快照日期、系列数和卡牌数。之后工作流每天 02:00 UTC（新加坡 10:00）触发。
 
 [SportsCardsPro Premium](https://www.sportscardspro.com/sportscardspro-premium)列出普通订阅选项。付费用户可在 SportsCardsPro 的 **Subscription → API/Download** 查看普通 API token。普通 API 主要适合逐卡查价，标准 CSV 按系列下载；限速与商用许可见 [API 文档](https://www.sportscardspro.com/api-documentation)。全量每日采集采用书面许可约定的批量数据，避免用逐卡接口扫全库。
 

@@ -58,17 +58,21 @@ const button = (card,contents,cls='text-button') => '<button type="button" class
 const teamLine = c => safe(c.teamName+' · '+c.team+(c.playerZh?' · '+c.playerZh:''));
 const context = c => safe(c.product+' · #'+c.number);
 const itemTitle = c => safe(c.name+(c.parallel && c.parallel!=='Base' && !c.name.includes(c.parallel) ? ' · '+c.parallel : ''));
+const saleNote = c => c.tracked===false?'试点暂未追踪':c.count>0?'7 日 '+countFmt.format(c.count)+' 笔成交': '近 7 日暂无匹配成交';
+const dataName = source=>source==='compsniper'?'CompSniper · eBay US':'SportsCardsPro';
 function cardTile(c) {
   return '<article class="tile">'+button(c,(c.rookie?'<span class="tag">新秀卡</span>':'')+picture(c),'art-button')+
     '<div class="tile-body"><span class="card-context">'+context(c)+'</span><h3>'+button(c,itemTitle(c))+'</h3>'+
     '<span class="card-team">'+teamLine(c)+'</span>'+
-    '<div class="quote"><div><span>当日价格</span><strong>'+money(c.price)+'</strong></div><div><span>7 日均价</span><strong>'+money(c.avg)+'</strong></div></div>'+
+    '<div class="quote"><div><span>'+(Object.hasOwn(c,'tracked')?'当日成交均价':'当日价格')+'</span><strong>'+money(c.price)+'</strong></div><div><span>7 日均价</span><strong>'+money(c.avg)+'</strong></div></div>'+
+    (Object.hasOwn(c,'tracked')?'<span class="card-team">'+saleNote(c)+'</span>':'')+
     '<div class="tile-end"><span title="较前一日涨跌幅">'+movement(c.change)+'</span>'+graph(c.trend||[],false,c.change)+'</div></div></article>';
 }
 function table(items) {
-  return '<table><thead><tr><th scope="col">卡牌</th><th scope="col">球队</th><th scope="col">当日价格</th><th scope="col">7 日均价</th><th scope="col">日涨跌幅</th></tr></thead><tbody>'+
+  const sales=Object.hasOwn(items[0],'tracked');
+  return '<table><thead><tr><th scope="col">卡牌</th><th scope="col">球队</th><th scope="col">'+(sales?'当日成交均价':'当日价格')+'</th><th scope="col">7 日均价</th><th scope="col">日涨跌幅</th></tr></thead><tbody>'+
     items.map(c=>'<tr><td><div class="table-card">'+picture(c,'thumb')+'<div>'+button(c,itemTitle(c))+'<span class="card-context">'+context(c)+'</span></div></div></td><td>'+teamLine(c)+'</td>'+
-    '<td class="num">'+money(c.price)+'</td><td class="num">'+money(c.avg)+'</td><td>'+movement(c.change)+'</td></tr>').join('')+'</tbody></table>';
+    '<td class="num">'+money(c.price)+'</td><td class="num">'+money(c.avg)+(sales?'<span class="card-team">'+saleNote(c)+'</span>':'')+'</td><td>'+movement(c.change)+'</td></tr>').join('')+'</tbody></table>';
 }
 function showResults(data){
   results.classList.toggle('table',state.view==='table'&&data.cards.length>0);
@@ -83,7 +87,8 @@ function showResults(data){
     : (data.asOf===data.today ? '行情已更新 · '+data.asOf : '最近采集 · '+data.asOf);
   status.innerHTML='<i></i> '+safe(statusLabel);
   $('#result-mode').textContent=data.mode==='demo'?'演示报价':
-    (data.asOf===data.today?'SportsCardsPro · '+data.asOf:'最近快照 '+data.asOf+' · 今日待更新');
+    (data.asOf===data.today?dataName(data.source)+' · '+data.asOf:'最近快照 '+data.asOf+' · 今日待更新');
+  $('#grade option[value="grade9"]').textContent=data.source==='compsniper'?'PSA 9':'Grade 9';
   $('#result-mode').classList.toggle('live',data.mode==='live'&&data.asOf===data.today);
   $('#set-count').textContent=countFmt.format(data.summary.products);
   $('#team-count').textContent=countFmt.format(data.summary.teams);
@@ -182,9 +187,13 @@ function showDialog(html){
 $('#about').addEventListener('click',()=>showDialog(
   '<div class="dialog-heading"><span class="eyebrow">DATA &amp; METHODOLOGY</span><h2 id="dialog-title">数据来源与计算口径</h2></div>'+
   '<div class="dialog-copy"><p>产品范围按实际发行日期滚动三年，以卡面或 Topps 官方清单标注的球队归类。</p>'+
-  '<p>价格以美元展示，可切换裸卡、Grade 9 或 PSA 10。当日价格为当天的 SportsCardsPro 估值快照。7 日均价按含今天在内的 7 个自然日计算，仅使用已采集的价格。日涨跌幅是当日价格相对前一日价格的变化，缺任一天价格时显示「—」。</p>'+
+  (current?.source==='compsniper'
+    ?'<p>试点目录使用 CompSniper 的 eBay 美国站成交。按卡号、版本和裸卡／PSA 9／PSA 10 分组。按 eBay 返回的成交日计算当日与 7 日成交均价，运费另计。Best Offer 仅纳入已知的实付价。日涨跌幅比较相邻自然日的成交均价，缺任一天显示「—」。</p>'
+    :'<p>价格以美元展示，可切换裸卡、Grade 9 或 PSA 10。当日价格为当天的 SportsCardsPro 估值快照。7 日均价按含今天在内的 7 个自然日计算，仅使用已采集的价格。日涨跌幅是当日价格相对前一日价格的变化，缺任一天价格时显示「—」。</p>')+
   '<p>采集目标为新加坡时间每天 10:00。'+(current?.mode==='live'?'最近成功快照日期为 '+safe(current.asOf)+'。':'当前示例目录仅收录部分卡牌，演示报价为模拟数据。')+'</p>'+
-  '<p><a href="https://www.sportscardspro.com/api-documentation" target="_blank" rel="noopener noreferrer">SportsCardsPro 数据文档</a></p></div>'));
+  (current?.source==='compsniper'
+    ?'<p><a href="https://compsniper.com/methodology" target="_blank" rel="noopener noreferrer">CompSniper 数据说明</a></p>'
+    :'<p><a href="https://www.sportscardspro.com/api-documentation" target="_blank" rel="noopener noreferrer">SportsCardsPro 数据文档</a></p>')+'</div>'));
 const gradeLabel={raw:'裸卡 · Ungraded',grade9:'Grade 9',psa10:'PSA 10'};
 async function openCard(id){
   detailCall?.abort();
@@ -198,6 +207,7 @@ async function openCard(id){
     const data=await res.json();
     if(call.signal.aborted)return;
     const {card:c,history:source,mode}=data;
+    const sales=data.source==='compsniper';
     const now=current.today;
     const daily=new Map(source.map(item=>[item.day,item.price]));
     const history=Array.from({length:8},(_,i)=>{
@@ -205,13 +215,14 @@ async function openCard(id){
       return {day,price:daily.get(day)??null};
     });
     showDialog('<div class="dialog-heading"><span class="eyebrow">'+safe(c.product+' · #'+c.number)+'</span><h2 id="dialog-title">'+itemTitle(c)+'</h2></div>'+
-      '<div class="detail-layout">'+picture(c,'detail-image')+'<div><span class="card-team">'+teamLine(c)+'</span><p class="detail-note">'+safe(gradeLabel[grade])+
-      (mode==='demo'?' · 模拟报价':' · SportsCardsPro')+'</p><div class="detail-prices"><div><span>当日价格</span><strong>'+money(c.price)+'</strong></div>'+
+      '<div class="detail-layout">'+picture(c,'detail-image')+'<div><span class="card-team">'+teamLine(c)+'</span><p class="detail-note">'+safe(sales&&grade==='grade9'?'PSA 9':gradeLabel[grade])+
+      (mode==='demo'?' · 模拟报价':' · '+dataName(data.source))+'</p><div class="detail-prices"><div><span>'+(sales?'当日成交均价':'当日价格')+'</span><strong>'+money(c.price)+'</strong></div>'+
       '<div><span>7 日均价</span><strong>'+money(c.avg)+'</strong></div><div><span>日涨跌幅</span>'+movement(c.change)+'</div></div>'+
-      '<a class="source" target="_blank" rel="noopener noreferrer" href="'+safe(c.sourceUrl)+'">查看 SportsCardsPro 原卡</a></div></div>'+
+      '<a class="source" target="_blank" rel="noopener noreferrer" href="'+safe(c.sourceUrl)+'">'+(sales?'在 eBay 查看相关成交':'查看 SportsCardsPro 原卡')+'</a></div></div>'+
       graph(history.map(i=>i.price),true)+
       '<div class="history-days" aria-label="每日价格历史">'+history.map(i=>'<div>'+i.day.slice(5)+'<strong>'+money(i.price)+'</strong></div>').join('')+'</div>'+
-      '<p class="detail-note">最近 7 个自然日已有 '+c.days+' 天价格。报价单位为 USD。</p>');
+      '<p class="detail-note">'+(sales?saleNote(c)+(c.lastSaleDay?' · 样本最近成交 '+safe(c.lastSaleDay):'')+
+        (c.sampleLimited?' · 来源还有更多结果':''):'最近 7 个自然日已有 '+c.days+' 天价格。报价单位为 USD。')+'</p>');
   }catch(error){
     if(!call.signal.aborted)showDialog('<div class="dialog-heading"><h2 id="dialog-title">暂时无法读取卡牌</h2></div><p>可以关闭窗口后重试。</p>');
   }

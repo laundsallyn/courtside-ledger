@@ -8,9 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       collect:
-        description: Collect today's licensed SportsCardsPro snapshot before publishing
+        description: Collect today's configured market data before publishing
         type: boolean
         default: true
+      smoke:
+        description: Run one Nintendo Switch OLED CompSniper API test
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,7 +25,6 @@ concurrency:
 
 jobs:
   publish:
-    if: github.event_name != 'schedule' || vars.SCP_REPUBLICATION_ALLOWED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
@@ -45,17 +48,28 @@ jobs:
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
+      - name: Test CompSniper API
+        if: github.event_name == 'workflow_dispatch' && inputs.smoke
+        run: node scripts/compsniper-smoke.mjs
+        env:
+          COMPSNIPER_API_KEY: ${{ secrets.COMPSNIPER_API_KEY }}
       - name: Prepare licensed prices and static site
+        id: prepare
         run: node scripts/build-pages.mjs _site
         env:
           COURTSIDE_PAGES_URL: ${{ steps.pages.outputs.base_url }}
           COLLECT_DAILY: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.collect) }}
+          COURTSIDE_PRICE_SOURCE: ${{ vars.COURTSIDE_PRICE_SOURCE }}
+          COMPSNIPER_DAILY_CARDS: ${{ vars.COMPSNIPER_DAILY_CARDS }}
+          COMPSNIPER_API_KEY: ${{ secrets.COMPSNIPER_API_KEY }}
           SCP_REPUBLICATION_ALLOWED: ${{ vars.SCP_REPUBLICATION_ALLOWED }}
           SCP_FEED_URL: ${{ secrets.SCP_FEED_URL }}
           SCP_FEED_TOKEN: ${{ secrets.SCP_FEED_TOKEN }}
       - uses: actions/upload-pages-artifact@v4
+        if: steps.prepare.outputs.skip != 'true'
         with:
           path: _site
       - name: Publish Courtside
         id: deploy
+        if: steps.prepare.outputs.skip != 'true'
         uses: actions/deploy-pages@v4
